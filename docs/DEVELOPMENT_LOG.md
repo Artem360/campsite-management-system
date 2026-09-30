@@ -98,3 +98,11 @@ for now; application code must eventually use services to preserve relationships
 The GUI continues to demonstrate the custom list only. No Step 2 GUI check is
 claimed. Total-stay budget, explicit maximum guest capacity and the two broad
 plot categories remain documented modelling assumptions.
+
+### Step 2 CI result
+
+GitHub Actions run `36709334839`, job `109867091582`, passed `mvn verify`
+for model implementation commit `e64b963653010e59d27f135aa7dcbca82d452b25`.
+The logs report 18 domain tests and 16 linked-list tests: 34 total, zero failures,
+zero errors, zero skipped tests, and BUILD SUCCESS. This supersedes the pending
+CI status in the Step 2 entry. The JavaFX view itself did not change.

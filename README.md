@@ -74,3 +74,8 @@ graphical interface was tested on their Windows computer. This is a user-reporte
 manual check, not an agent-observed desktop test.
 
 Build evidence: [Build and test, run 1](https://github.com/Artem360/campsite-management-system/actions/runs/36697948636).
+
+Step 2 also passed `mvn verify` on Java 17: 18 domain tests plus 16 linked-list
+tests, 34 total with zero failures, errors or skipped tests, for implementation
+commit `e64b963653010e59d27f135aa7dcbca82d452b25`.
+[Step 2 build evidence](https://github.com/Artem360/campsite-management-system/actions/runs/36709334839).

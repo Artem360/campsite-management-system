@@ -7,9 +7,9 @@ business rule, update documentation and use a detailed English commit body.
 | --- | --- | --- | --- |
 | 1 | Maven, JavaFX startup, Node, linked list, cursor, tests, documentation, Git | Build and tests pass; desktop demo opens; repository published | Complete; CI passed; user confirmed desktop GUI test |
 | 2 | Campsite, area, plot, guest, booking and preferences model | Fields and relationships documented and validated | Complete; CI build and 34 total tests passed |
-| 3 | Add entities, identifiers and validation | Duplicate area IDs rejected within a campsite | Planned |
-| 4 | Preference filtering, overlap checks and automatic assignment | Valid stays assigned; overlapping or unmatched requests rejected | Planned |
-| 5 | Cancellation, grouped reports and guest history | Cancellation frees availability; reports show correct groups and totals | Planned |
+| 3 | Register entities and enforce identifiers | Area IDs unique per campsite; physical plot IDs unique across zones; protected relationships | Registration complete; automatic ID generation planned |
+| 4 | Preference filtering, overlap checks and automatic assignment | Valid stays assigned; overlapping or unmatched requests rejected | Preference and overlap checks complete for explicitly selected plots; automatic allocation planned |
+| 5 | Cancellation, grouped reports and guest history | Cancellation frees availability; reports show correct groups and totals | Model cancellation/history/completion complete; grouped reports planned |
 | 6 | Real JavaFX forms, navigation and validation messages | Main user flows work through the interface | Planned |
 | 7 | Smart search across campsites | Required constraints respected; best matching result explained | Planned |
 | 8 | Safe plot removal and reassignment | Assignments remain valid; failure cannot lose bookings | Planned |

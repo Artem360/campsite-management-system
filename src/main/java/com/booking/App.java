@@ -6,6 +6,7 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -18,14 +19,18 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         Label title = new Label("Campsite Management System");
+        title.setWrapText(true);
+        title.setMinWidth(0);
         title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
-        Label status = new Label("Step 1: project setup and custom linked list");
+        Label status = new Label("Custom linked-list demonstration");
         Label explanation = new Label(
-                "This is a linked-list demo. Campsite management is not implemented yet.");
+                "This window demonstrates linked storage. Booking rules are implemented in the model; booking forms are planned.");
         explanation.setWrapText(true);
+        explanation.setMinWidth(0);
         Label itemCount = new Label();
         Label itemDetails = new Label();
         itemDetails.setWrapText(true);
+        itemDetails.setMinWidth(0);
 
         Button addButton = new Button("Add demo item");
         addButton.setOnAction(event -> {
@@ -42,6 +47,7 @@ public class App extends Application {
         });
 
         VBox root = new VBox(12);
+        root.setMinWidth(0);
         root.setPadding(new Insets(24));
         root.getChildren().add(title);
         root.getChildren().add(status);
@@ -53,7 +59,9 @@ public class App extends Application {
 
         updateDemo(itemCount, itemDetails);
         stage.setTitle("Campsite Management System");
-        stage.setScene(new Scene(root, 680, 480));
+        ScrollPane scrollPane = new ScrollPane(root);
+        scrollPane.setFitToWidth(true);
+        stage.setScene(new Scene(scrollPane, 680, 480));
         stage.show();
     }
 

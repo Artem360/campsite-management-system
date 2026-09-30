@@ -2,9 +2,11 @@ package com.booking.model;
 
 import java.math.BigDecimal;
 import com.booking.structures.CustomLinkedList;
+import com.booking.structures.ListView;
 
 /** An empty pitch or static dwelling with its own booking references. */
 public class Plot {
+    Campsite owner;
     private final String id;
     private final PlotType type;
     private final boolean electricity;
@@ -38,7 +40,12 @@ public class Plot {
             throw new IllegalArgumentException("Area must be positive.");
         }
         ModelValidation.positive(maximumGuests, "Maximum guests");
-        ModelValidation.money(nightlyPrice, "Nightly price");
+        if (type == PlotType.PITCH && (bedrooms != 0 || beds != 0)) {
+            throw new IllegalArgumentException("Pitches have no bedrooms or supplied sleeping places.");
+        }
+        if (type == PlotType.STATIC_DWELLING && (bedrooms < 1 || beds < 1 || maximumGuests > beds)) {
+            throw new IllegalArgumentException("Dwellings need bedrooms and enough sleeping places for their capacity.");
+        }
         this.id = ModelValidation.requiredText(id, "id");
         this.type = type;
         this.electricity = electricity;
@@ -46,7 +53,7 @@ public class Plot {
         this.beds = beds;
         this.areaSquareMetres = areaSquareMetres;
         this.maximumGuests = maximumGuests;
-        this.nightlyPrice = nightlyPrice;
+        this.nightlyPrice = ModelValidation.money(nightlyPrice, "Nightly price");
         this.photoUrl = ModelValidation.optionalText(photoUrl);
     }
 
@@ -86,11 +93,18 @@ public class Plot {
         return photoUrl;
     }
 
-    public CustomLinkedList<Facility> getFacilities() {
-        return facilities;
+    public ListView<Facility> getFacilities() {
+        return new ListView<>(facilities);
     }
 
-    public CustomLinkedList<Booking> getBookings() {
-        return bookings;
+    public ListView<Booking> getBookings() {
+        return new ListView<>(bookings);
+    }
+    void addBooking(Booking value) {
+        bookings.add(value);
+    }
+    public void addFacility(Facility facility) {
+        ModelValidation.required(facility, "Facility");
+        facilities.add(facility);
     }
 }

@@ -1,9 +1,11 @@
 package com.booking.model;
 
 import com.booking.structures.CustomLinkedList;
+import com.booking.structures.ListView;
 
 /** A campsite contains areas and campsite-level facilities. */
 public class Campsite {
+    CampsiteSystem owner;
     private final long id;
     private final String name;
     private final String address;
@@ -44,11 +46,18 @@ public class Campsite {
         return contactDetails;
     }
 
-    public CustomLinkedList<CampingArea> getAreas() {
-        return areas;
+    public ListView<CampingArea> getAreas() {
+        return new ListView<>(areas);
     }
 
-    public CustomLinkedList<Facility> getFacilities() {
-        return facilities;
+    public ListView<Facility> getFacilities() {
+        return new ListView<>(facilities);
+    }
+    void addArea(CampingArea value) {
+        areas.add(value);
+    }
+    public void addFacility(Facility facility) {
+        ModelValidation.required(facility, "Facility");
+        facilities.add(facility);
     }
 }

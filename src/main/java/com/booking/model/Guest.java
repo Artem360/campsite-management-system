@@ -2,9 +2,11 @@ package com.booking.model;
 
 import java.time.LocalDate;
 import com.booking.structures.CustomLinkedList;
+import com.booking.structures.ListView;
 
 /** Guest details and history; history shares the original booking objects. */
 public class Guest {
+    CampsiteSystem owner;
     private final long id;
     private final String name;
     private final LocalDate dateOfBirth;
@@ -45,7 +47,10 @@ public class Guest {
         return notes;
     }
 
-    public CustomLinkedList<Booking> getBookingHistory() {
-        return bookingHistory;
+    public ListView<Booking> getBookingHistory() {
+        return new ListView<>(bookingHistory);
+    }
+    void addBooking(Booking value) {
+        bookingHistory.add(value);
     }
 }

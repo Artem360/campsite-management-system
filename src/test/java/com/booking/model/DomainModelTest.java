@@ -13,13 +13,12 @@ class DomainModelTest {
         CampingArea area = new CampingArea("A1", "Quiet area");
         Plot plot = pitch();
         Guest guest = guest();
-        system.getCampsites().add(campsite);
-        system.getGuests().add(guest);
-        campsite.getAreas().add(area);
-        area.getPlots().add(plot);
+        system.registerCampsite(campsite);
+        system.registerGuest(guest);
+        system.registerArea(campsite, area);
+        system.registerPlot(campsite, area, plot);
         Booking booking = booking(guest, plot);
-        plot.getBookings().add(booking);
-        guest.getBookingHistory().add(booking);
+        system.registerBooking(booking, LocalDate.of(2027, 6, 1));
         assertSame(campsite, system.getCampsites().get(0));
         assertSame(area, campsite.getAreas().get(0));
         assertSame(plot, area.getPlots().get(0));
@@ -63,7 +62,7 @@ class DomainModelTest {
     void facilitiesAreKeptInCustomLists() {
         Campsite campsite = campsite(3);
         Facility pool = new Facility("Pool");
-        campsite.getFacilities().add(pool);
+        campsite.addFacility(pool);
         assertSame(pool, campsite.getFacilities().get(0));
         assertTrue(pitch().getFacilities().isEmpty());
     }
@@ -96,7 +95,7 @@ class DomainModelTest {
     void negativePricesAreRejectedButZeroIsAllowed() {
         assertThrows(IllegalArgumentException.class,
                 () -> plot(PlotType.PITCH, false, 0, 0, 20, 2, "-0.01"));
-        assertEquals(BigDecimal.ZERO,
+        assertEquals(new BigDecimal("0.00"),
                 plot(PlotType.PITCH, false, 0, 0, 20, 2, "0").getNightlyPrice());
     }
 
@@ -178,7 +177,7 @@ class DomainModelTest {
         assertEquals(new BigDecimal("12.35"), booking.getAgreedNightlyPrice());
         assertEquals(3, booking.getNumberOfNights());
         assertEquals(new BigDecimal("37.05"), booking.getTotalPrice());
-        assertEquals(BookingStatus.PENDING, booking.getStatus());
+        assertEquals(BookingStatus.PENDING, booking.getStatus(LocalDate.of(2027, 6, 1)));
     }
 
     @Test
@@ -194,7 +193,7 @@ class DomainModelTest {
     void separateSystemsDoNotShareStorage() {
         CampsiteSystem first = new CampsiteSystem();
         CampsiteSystem second = new CampsiteSystem();
-        first.getCampsites().add(campsite(3));
+        first.registerCampsite(campsite(3));
         assertTrue(second.getCampsites().isEmpty());
         assertTrue(first.getGuests().isEmpty());
     }

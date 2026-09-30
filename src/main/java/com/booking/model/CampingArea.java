@@ -1,9 +1,11 @@
 package com.booking.model;
 
 import com.booking.structures.CustomLinkedList;
+import com.booking.structures.ListView;
 
-/** An area groups plots; its ID will be unique within its campsite. */
+/** An area groups plots; its ID is unique within its campsite. */
 public class CampingArea {
+    Campsite owner;
     private final String id;
     private final String description;
     private final CustomLinkedList<Plot> plots = new CustomLinkedList<>();
@@ -21,7 +23,10 @@ public class CampingArea {
         return description;
     }
 
-    public CustomLinkedList<Plot> getPlots() {
-        return plots;
+    public ListView<Plot> getPlots() {
+        return new ListView<>(plots);
+    }
+    void addPlot(Plot value) {
+        plots.add(value);
     }
 }

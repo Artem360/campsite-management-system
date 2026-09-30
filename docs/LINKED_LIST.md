@@ -4,14 +4,15 @@
 
 The brief requires data structures built from first principles. This list stores
 values in linked nodes rather than a standard Java collection or an array.
-`T` is a generic type: one list can hold strings, another can later hold guests.
+`T` is a generic type: one list can hold strings, another holds guests.
 
-## Three small classes
+## Storage and read-only access
 
 - `Node<T>` holds a value and a reference to the next node. It is package-private,
   so application code cannot directly change the links.
 - `CustomLinkedList<T>` holds `head`, `tail` and `size` and manages the nodes.
 - `ListCursor<T>` remembers the next node to visit during a sequential search.
+- `ListView<T>` exposes live read-only access to a domain list, without mutation methods.
 
 For an empty list, both head and tail are null and size is zero. For a non-empty
 list, head identifies the first node, tail identifies the last node, and the
@@ -69,8 +70,9 @@ Do not add, remove or clear elements while a cursor is being used. This simple
 implementation is not thread-safe and does not detect concurrent modification.
 Complete traversal first, then apply changes using a separate operation.
 
-Domain identifier lookup will compare each visited object's identifier. It is
-not implemented here because domain entities do not exist yet.
+Domain identifier lookup compares each visited object's identifier in
+CampsiteSystem. Uniqueness is a business rule, not a linked-list rule.
+Domain getters return ListView rather than exposing the mutable backing list.
 
 ## Test coverage
 

@@ -10,7 +10,10 @@ Step 1 provides the Maven configuration, a JavaFX startup window, a custom singl
 linked list and 16 JUnit tests. The window demonstrates adding, viewing and
 clearing list values. Step 2 adds domain records, field validation, custom
 relationship lists and 18 domain tests. The GUI remains the Step 1 list demo;
-entity forms and booking services are planned for later steps.
+the demo now scrolls. Validated model registration, shared plots across zones,
+nightly EUR budgets, overlap checking, cancellation and automatic completion
+are implemented. Entity forms, automatic allocation and persistence remain planned.
+See [domain rules and API](docs/DOMAIN_MODEL.md).
 
 ## Requirements
 
@@ -43,9 +46,9 @@ Restart the terminal and VS Code after changing environment variables.
 | Location | Purpose |
 | --- | --- |
 | `src/main/java/com/booking/App.java` | JavaFX startup and list demo |
-| `src/main/java/com/booking/structures/` | Custom nodes, linked list and cursor |
+| `src/main/java/com/booking/structures/` | Custom nodes, linked list, cursor and read-only view |
 | `src/test/java/com/booking/structures/` | JUnit tests for the linked list |
-| `src/main/java/com/booking/model/` | Domain records and constructor validation |
+| `src/main/java/com/booking/model/` | Domain records, registration and booking rules |
 | `src/test/java/com/booking/model/` | Domain validation and relationship tests |
 | `docs/` | System design, development plan and progress history |
 | `.github/workflows/` | GitHub Actions build and test configuration |
@@ -79,3 +82,20 @@ Step 2 also passed `mvn verify` on Java 17: 18 domain tests plus 16 linked-list
 tests, 34 total with zero failures, errors or skipped tests, for implementation
 commit `e64b963653010e59d27f135aa7dcbca82d452b25`.
 [Step 2 build evidence](https://github.com/Artem360/campsite-management-system/actions/runs/36709334839).
+
+
+## Current change validation
+
+The model and custom structures compile locally through the Java 17 compiler
+module. A separate executable assertion harness passed checks of shared plots,
+consistent booking links, overlap rejection, nightly totals, cancellation,
+completion, normalization, EUR precision and capacity. Maven and JavaFX/JUnit dependencies are unavailable in this execution
+environment; GitHub Actions runs `mvn verify` for the published commit.
+The suite now defines 47 tests (16 structures, 18 domain, 13 registration).
+Historical CI results above apply to their stated commits, not this new change.
+The previous user-confirmed desktop check predates the ScrollPane change.
+
+For a new manual GUI check, run `mvn javafx:run`, resize the window smaller and
+add enough demo items to overflow it. Confirm the vertical scrollbar reaches
+all controls, wrapped items remain readable and Clear resets the demo.
+This interface still demonstrates custom storage rather than booking forms.

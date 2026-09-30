@@ -1,96 +1,110 @@
-# Domain model: Step 2
+# Domain model and registration
 
-The model describes records. Services will decide how records are registered,
-searched and changed. None of these classes imports JavaFX.
+The model has no JavaFX dependency. Constructors validate records; constructing
+a booking alone does not reserve a plot. `CampsiteSystem` controls registration.
 
-## Classes and relationships
-
-| Class | Role | Custom lists |
+| Class | Role | Custom storage |
 | --- | --- | --- |
-| CampsiteSystem | Top-level storage | Campsites, guests |
-| Campsite | ID, name, address, stars, contact details | Areas, facilities |
-| CampingArea | Local string ID and optional description | Plots |
-| Plot | Type, electricity, dimensions, capacity, nightly price, optional photo URL | Facilities, bookings |
-| Guest | ID, name, date of birth, contact details, optional notes | Booking history |
-| Booking | ID, guest, plot, dates, original preferences, agreed nightly price, initial status | None |
-| BookingPreferences | Type, guest count, power, minimum area/bedrooms, maximum total price | None |
-| Facility | One required facility name | None |
+| CampsiteSystem | Registration, preference/overlap checks, cancellation | Campsites, guests, all bookings |
+| Campsite | Positive numeric ID, name, address, 0–5 stars, contact | Areas, facilities |
+| CampingArea | Local string ID, optional description | Plot references |
+| Plot | Physical accommodation, dimensions, capacity, EUR nightly price, optional photo | Facilities, booking history |
+| Guest | Positive numeric ID, name, birth date, contact, optional notes | Booking history |
+| Booking | Positive numeric ID, guest, physical plot, dates, original preferences, agreed EUR price | None |
+| BookingPreferences | Type, guests, electricity, minimum area/bedrooms, maximum nightly EUR price | None |
+| Facility | Required name | None |
 
-Containment runs from campsite to area to plot. There are no parent fields.
-A booking refers directly to a guest and a plot. Store that same booking object
-in both lists when registration is implemented; copying it could produce
-conflicting histories. Constructors never insert objects into other lists.
+## Ownership and identifiers
 
-Numeric IDs for campsites, guests and bookings must be positive. Area and plot
-IDs are nonblank strings, allowing labels such as `A1` and `P12`. Automatic
-numeric ID generation and local ID uniqueness checks come in Step 3.
+Campsites and guests belong to one system. Areas belong to one campsite.
+A physical Plot object belongs to one campsite but may appear in several of its
+areas. Each area may contain it only once. All zones share its booking list.
+Distinct plot objects cannot reuse an ID anywhere within the same campsite;
+different campsites may use the same label. Area IDs are unique per campsite.
+String IDs compare case-insensitively after edge normalization: `P1` and `p1`
+are the same ID. Numeric campsite, guest and booking IDs are unique per system.
+The caller currently supplies IDs; automatic generation remains planned.
 
-## Field rules
+Ownership fields and relationship mutation methods are package-private.
+Getters return a live `ListView` with size, get, contains and cursor operations,
+without add/remove/clear. Callers cannot bypass registration through list getters.
+Facilities are independent values added with `addFacility`; duplicate facility
+names are currently permitted. Relationships use custom linked nodes only.
 
-- Required text must contain a non-whitespace character and is trimmed.
-- Optional descriptions, notes and photo URLs default to empty strings.
-- Stars range from zero to five; zero permits an unrated campsite.
-- Bedrooms and beds are non-negative. Plot area is finite and positive.
-- Maximum guests and requested guest count are positive.
-- Guest date of birth is required and cannot be in the future.
-- Prices and budgets use non-null, non-negative `BigDecimal` values.
-- Requested minimum area and bedrooms can be zero, meaning no minimum.
-- Static dwellings require electricity; invalid input is rejected, not changed.
-- Booking references and dates are required; departure must follow arrival.
-
-`ModelValidation` holds the few shared checks, avoiding duplicated validation
-in every constructor. Each model uses private final scalar fields and getters.
-The custom lists returned by getters remain mutable; future services must
-control registration to prevent duplicates and inconsistent links.
-
-## Booking values
-
-Arrival is included and departure is excluded. A stay from June 1 to June 4
-has three nights. `getTotalPrice()` multiplies the agreed nightly price by
-the number of nights. For example, three nights at 12.35 cost exactly 37.05.
-It uses the agreed price, not a later quote for a different plot.
-
-Preferences are immutable so later reassignment can use the original request.
-New records start with `PENDING`. `COMPLETED` and `CANCELLED` are reserved for
-later services; the current model has no status transition or reassignment API.
-
-Constructing a Booking validates its fields but does not verify availability,
-membership in the system, capacity matching or budget matching. It does not
-reserve the plot. Those checks must happen in the booking service in Step 4.
-
-## Example: assembling records before services exist
+## Registration API
 
 ```java
 CampsiteSystem system = new CampsiteSystem();
 Campsite campsite = new Campsite(1, "Lake View", "Sample address", 3, "Sample contact");
-CampingArea area = new CampingArea("A1", "Quiet camping area");
-system.getCampsites().add(campsite);
-campsite.getAreas().add(area);
+CampingArea quiet = new CampingArea("Q", "Quiet area");
+CampingArea family = new CampingArea("F", "Family area");
+Plot plot = new Plot("P1", PlotType.PITCH, false, 0, 0, 30, 4,
+        new java.math.BigDecimal("20.00"), null);
+system.registerCampsite(campsite);
+system.registerArea(campsite, quiet);
+system.registerArea(campsite, family);
+system.registerPlot(campsite, quiet, plot);
+system.registerPlot(campsite, family, plot); // Same physical plot, not a copy.
 ```
 
-Direct list modification is useful for model tests. It is not the final
-application workflow; Step 3 will introduce validated registration methods.
+Register a guest with `registerGuest`, then submit one Booking to
+`registerBooking`. That operation validates membership, ID, unfinished status,
+all mandatory preferences and date availability before adding the same object
+to the system registry, guest history and physical plot's bookings. An ordinary
+validation failure changes none of these lists. Operations assume a single
+thread; they are not database transactions or concurrent APIs.
 
-## Assumptions and unfinished decisions
+## Field rules
 
-Budget currently means maximum total stay price. Maximum guest capacity is
-stored explicitly for all plots. PlotType currently distinguishes only `PITCH`
-and `STATIC_DWELLING`; more specific accommodation categories can be introduced
-when the assignment requires them. These are modelling choices, not confirmed
-lecturer answers. Bed count does not yet derive or limit guest capacity.
-Photo URLs and contact details are stored as text, without format verification.
-Future booking completion, failed reassignment and price-change policies remain
-open in SYSTEM_DESIGN.md. No registration, search, cancellation, persistence or
-domain forms have been implemented in this step.
+- Required text is normalized before checking for an empty result. Edge ASCII
+  control/space characters, Unicode whitespace and Unicode space characters
+  including NBSP are removed. Internal whitespace remains unchanged.
+- Optional text defaults to empty for null. Contact/photo formats are not checked.
+- Birth dates must be present and not later than the machine's current date.
+- Area is finite and positive; guest capacity and requested guest count are positive.
+- `PITCH` has no supplied bedrooms or beds; its guest capacity is explicitly set.
+- `STATIC_DWELLING` requires electricity, at least one bedroom and one sleeping
+  place, and maximumGuests <= beds. Here `beds` counts sleeping places: a double
+  bed counts as two. Capacity is not inferred from floor area.
+- Only PITCH and STATIC_DWELLING are currently required accommodation categories.
+- EUR amounts are nonnegative BigDecimals normalized to two decimal places.
+  Extra nonzero fractional cents are rejected rather than silently rounded;
+  trailing zeros are accepted. Zero prices are allowed.
+- Requested minimum area/bedrooms may be zero (no minimum).
+- Departure must follow arrival; references and dates are required.
 
-## Tests
+## Dates, money and status
 
-DomainModelTest contains 18 tests covering shared relationships, separate system
-storage, required and optional fields, star boundaries, identifiers, static
-electricity, invalid dimensions/capacity, future birth dates, preferences,
-invalid booking dates/references, preservation of request/price, exact totals
-and the absence of registration side effects.
+Arrival is inclusive and departure exclusive. Overlap means
+`newArrival < existingDeparture && existingArrival < newDeparture`.
+Adjacent stays are allowed. Cancelled records do not block availability.
+Completed historical records remain stored and still protect their original dates.
+New registration must have departure after the reference date; an already
+started but unfinished stay may be registered.
 
-All 18 domain tests and the 16 original linked-list tests passed in
-GitHub Actions run `36709334839` for implementation commit `e64b963`.
-There were zero failures, errors or skipped tests.
+The budget is **per night**, compared against the booking's agreed nightly EUR
+price. It is not compared against the total and need not equal a plot's current
+advertised price: the caller supplies the agreed quote. Three nights at EUR
+12.35 cost EUR 37.05; `getTotalPrice` preserves that agreed quote.
+
+`getStatus()` uses LocalDate.now(). An uncancelled stay is PENDING before
+its departure and COMPLETED on or after departure, including ongoing stays.
+No scheduler or destructive history update is needed. `cancelBooking` accepts
+registered unfinished bookings, including started stays; completed or already
+cancelled bookings are rejected. Cancellation retains the same record in all
+three lists and returns CANCELLED even after departure. No refund calculation
+or cancellation fee is implemented.
+
+Explicit LocalDate overloads support deterministic tests and reporting; pass a
+consistent reference date for one operation/report. They are not authorization
+or clock security mechanisms. The default date follows the JVM's local zone.
+
+## Tests and remaining scope
+
+18 original domain tests, 13 registration/rule tests and 16 linked-list tests
+cover constructors, shared links, failed registration without partial writes,
+identifiers/ownership, preference rejection, overlaps/adjacency, nightly budgets,
+cancellation/completion, normalization, EUR precision and sleeping capacity.
+
+Automatic allocation/search, ID generation, grouped reports, reassignment,
+plot removal, persistence, reset and domain GUI forms remain planned.

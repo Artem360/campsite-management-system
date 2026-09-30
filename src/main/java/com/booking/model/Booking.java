@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit;
 
 /** A booking record; construction alone does not reserve or register a plot. */
 public class Booking {
-    private final BookingStatus status = BookingStatus.PENDING;
+    private boolean cancelled;
     private final long id;
     private final Guest guest;
     private final Plot plot;
@@ -29,7 +29,6 @@ public class Booking {
         ModelValidation.required(arrival, "Arrival");
         ModelValidation.required(departure, "Departure");
         ModelValidation.required(preferences, "Preferences");
-        ModelValidation.money(agreedNightlyPrice, "Agreed nightly price");
         if (!departure.isAfter(arrival)) {
             throw new IllegalArgumentException("Departure must be after arrival.");
         }
@@ -39,7 +38,7 @@ public class Booking {
         this.arrival = arrival;
         this.departure = departure;
         this.preferences = preferences;
-        this.agreedNightlyPrice = agreedNightlyPrice;
+        this.agreedNightlyPrice = ModelValidation.money(agreedNightlyPrice, "Agreed nightly price");
     }
 
     public long getId() {
@@ -71,7 +70,18 @@ public class Booking {
     }
 
     public BookingStatus getStatus() {
-        return status;
+        return getStatus(LocalDate.now());
+    }
+
+    /** Departure is exclusive; no scheduler is needed to update stored records. */
+    public BookingStatus getStatus(LocalDate today) {
+        ModelValidation.required(today, "Today");
+        if (cancelled) { return BookingStatus.CANCELLED; }
+        return today.isBefore(departure) ? BookingStatus.PENDING : BookingStatus.COMPLETED;
+    }
+
+    void cancel() {
+        cancelled = true;
     }
 
     public long getNumberOfNights() {

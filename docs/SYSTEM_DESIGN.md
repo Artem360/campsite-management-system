@@ -1,140 +1,91 @@
 # System design
 
-## Purpose and current scope
+## Implemented scope
 
-The intended application manages multiple campsites. Guests request stays in a
-camping area; the system automatically assigns an available matching plot.
-A guest may have bookings in several campsites.
+The application uses custom linked storage for multiple campsites, zones,
+physical plots, guests and bookings. The JavaFX interface is still a list demo,
+now wrapped in a ScrollPane for overflow and smaller windows. Domain forms
+and automatic plot selection are not implemented.
 
-Implemented in Step 1: custom linked storage, its cursor, test definitions,
-Maven build configuration and a JavaFX list demonstration.
+`CampsiteSystem` is the entry point for validated registration and cancellation.
+Its single booking registration operation checks membership, unique ID,
+preferences, EUR nightly budget and overlap before creating all three links:
+system registry, guest history and physical plot booking list.
+Model constructors alone never reserve accommodation. Read-only live ListViews
+protect relationship lists. Business rules remain outside JavaFX handlers.
+See [Domain model](DOMAIN_MODEL.md) for field rules and API examples.
 
-Implemented in Step 2: the domain classes listed below, custom lists for their
-relationships, constructor validation, immutable preferences, and exact booking
-price calculation. The demo strings are not campsite records. Registration,
-availability checks, booking operations and persistence are still planned.
+## Confirmed decisions for this change
 
-## Implemented domain model
-
-| Entity | Information |
+| Decision | Rule |
 | --- | --- |
-| CampsiteSystem | List of campsites and list of guests; ID generation is planned for Step 3 |
-| Campsite | Identifier, name, address, stars, contacts, facilities and camping areas |
-| CampingArea | Identifier unique within its campsite, description and plots |
-| Plot | Identifier, type, power, bedrooms, beds, area in square metres, capacity, facilities, nightly price, photo URL and bookings |
-| Guest | Positive numeric identifier, name, date of birth, contacts, notes and booking history |
-| Booking | Positive numeric identifier, guest, assigned plot, arrival, departure, preferences, status and agreed nightly price |
-| BookingPreferences | Requested type, guest count, power requirement, minimum area, minimum bedrooms and budget |
-| Facility | One named campsite or plot facility |
+| Plot in multiple zones | One Plot object may belong to several areas of the same campsite |
+| Physical plot identifier | Unique throughout its campsite, case-insensitive; shared memberships reuse the object |
+| Budget | Maximum agreed price per night |
+| Currency | EUR, exact whole cents, displayed/documented explicitly as EUR |
+| Accommodation categories | PITCH and STATIC_DWELLING; no additional category requirements |
+| Capacity | Explicit pitch limit; dwelling limit cannot exceed supplied sleeping places |
+| Sleeping places | `beds` counts places, so a double bed counts as two; dwellings need a bedroom |
+| Cancellation | Any registered unfinished stay, including one already started |
+| Completion | Automatic derived COMPLETED status on departure date, without deleting history |
+| Failed future reassignment | Block physical plot removal if every affected unfinished booking cannot be moved |
 
-The campsite contains areas; an area contains plots; a plot contains active
-booking references. The guest history refers to the same booking objects.
-The model stores shared booking references. Reassignment is planned and has no
-mutation API yet. Containment is one-way: campsite to area to plot. There are no
-parent references to synchronize. See [Domain model](DOMAIN_MODEL.md) for current
-validation rules and the boundary between records and services.
+The capacity rule is a reasonable project policy selected following the user's
+instruction, not a claimed legal occupancy standard. Cancellation is distinct
+from automatic completion; reaching departure does not mark a stay CANCELLED.
 
-Prices use `BigDecimal` to avoid rounding errors in money calculations.
-Dates use `LocalDate`. These are value types, not collection classes.
+Dates are arrival-inclusive/departure-exclusive. Adjacent stays do not overlap.
+Shared zones never provide extra availability: the physical plot has one list.
+Cancelled and completed bookings remain in guest and plot history; cancellation
+alone releases booked dates. IDs are supplied by callers, with duplicate checks.
 
-## Planned layers
+## Structure and constraints
 
-1. `structures`: custom nodes, lists and cursors (implemented).
-2. `model`: domain entities, field validation and value calculations (implemented).
-3. `service`: validation, booking, searching, cancellation and reassignment (planned).
-4. `persistence`: saving and restoring the complete system (planned).
-5. `ui`: JavaFX screens that call services and display their results (planned).
+- `structures`: Node, CustomLinkedList, ListCursor and read-only ListView.
+- `model`: entities, validation, registration and cancellation (implemented).
+- Future search/report/reassignment services can use these model operations.
+- Persistence and domain JavaFX forms are planned.
 
-The initial `App` only demonstrates the list. Business operations must not be
-added to JavaFX event handlers as the system grows. No dependency-injection
-framework or database is needed.
+No standard collections, maps, streams or regular arrays store application data.
+BigDecimal and LocalDate are value types. JavaFX child lists only compose the
+screen; the main argument array is the standard launcher signature.
+Cursors support sequential traversal. Operations are single-threaded; do not
+mutate a list during traversal. No framework or database is required.
 
-## Storage restrictions
+## Planned allocation, reporting and smart search
 
-Application records and groups of facilities must use custom linked structures.
-Do not use `ArrayList`, `LinkedList`, `HashMap`, other standard collection classes
-or regular arrays for system storage. Do not use JavaFX controls as the source
-of truth. JavaFX child lists are used only to display controls. The launcher
-argument signature is not used as a data store.
+First-match allocation will inspect a selected area, then use central booking
+registration to validate the chosen physical plot. Search failure creates no
+booking. Smart search will filter campsite stars/facilities and plot requirements,
+then rank preferred facilities, price and traversal order using a documented
+stable tie rule. Flexible dates remain a future design choice.
 
-## Planned booking rules
+Reports will group by campsite, zone and plot and offer guest history/drill-down.
+A physical plot can appear under multiple zones: grouped views must explain
+repeated references and count unique physical plots/bookings in aggregate totals.
+The central booking registry provides one entry per booking for system totals.
+Pending reports query status using one consistent date.
 
-- The guest and selected area must exist.
-- Departure must be later than arrival.
-- A static dwelling always has electricity.
-- The requested plot type and all mandatory requirements must match.
-- Static dwelling capacity must support the number of guests.
-- Plot availability must be checked across all active reservations on that plot.
-- Search the selected area with one cursor and choose the first matching plot
-  for the initial implementation.
-- Report failure without creating a booking when there is no suitable plot.
-- Keep preferences and the agreed price in the booking for later reassignment
-  and historical reporting.
+## Planned removal, persistence and reset
 
-Proposed date convention: arrival is included and departure is excluded.
-Two bookings overlap when `newStart < existingEnd` and
-`existingStart < newEnd`. Adjacent stays therefore do not conflict.
-This convention is a design proposal rather than explicit wording in the brief.
+Physical plot removal must remove all its zone memberships. Plan reassignment
+of every affected unfinished booking within the same campsite before mutation,
+checking tentative assignments against each other and existing reservations.
+If any booking cannot move, leave the entire system unchanged. Cancelled and
+completed history must remain accessible. A greedy approach may miss a valid
+combination; choose and document the algorithm when implementing this feature.
 
-Proposed statuses are `PENDING`, `COMPLETED` and `CANCELLED`. Define exactly when
-a stay becomes completed before implementing reports. Avoid deleting completed
-history when a plot is removed. Cancelled records may remain in guest history
-while being removed from the plot's active reservations.
+Preserving the agreed quote during a move is the proposed pricing policy; it
+still needs confirmation before reassignment is implemented. Also decide whether
+removing just one zone membership needs a separate operation.
 
-## Planned reports and navigation
+Save/load must preserve shared identity, histories, cancellation state and IDs.
+Validate a temporary system before replacing current data. Invalid files must
+not destroy live data. Reset requires confirmation. None of these operations
+is implemented yet.
 
-- Pending bookings in one campsite, grouped by area and plot.
-- Pending bookings across the system, grouped by campsite, area and plot.
-- Guest lookup by identifier with pending and past bookings.
-- Counts of bookings and guests, and clearly labelled monetary totals.
-- GUI navigation through campsite, area, plot and booking details.
+## Brief clarification
 
-## Planned smart search
-
-Search every campsite for a matching holiday. Filter by minimum stars and
-required campsite facilities, then inspect plots for matching capacity, dates,
-price and required plot facilities. A pool is a campsite facility; air
-conditioning is normally a dwelling facility.
-
-Preferred facilities can earn a simple score. Choose the highest score, then
-the lowest total price, then the first encountered result for a stable tie.
-Fixed requested dates are the initial proposal. The brief permits a suitable
-design for this feature; flexible dates can be considered later.
-
-## Planned plot removal
-
-Pending bookings must be considered for reassignment to suitable plots in any
-area of the same campsite. Preserve dates, guests and original preferences.
-Plan the entire reassignment before changing the stored system. Tentative
-assignments must be checked against each other as well as existing bookings.
-
-Proposed failure policy: do not remove the plot if any booking cannot be moved;
-show the affected bookings. This policy needs lecturer confirmation because
-the brief does not define the failure case. A simple greedy plan may miss a
-valid combination; document that limitation or improve the search when this
-feature is implemented.
-
-## Planned persistence and reset
-
-Save all entities, histories, preferences, prices, relationships and identifier
-counters. Restore a complete temporary system and validate it before replacing
-the current system. An invalid file must not destroy currently loaded data.
-The file format will be chosen when this feature is implemented; no database
-is required. Reset should ask for confirmation and clear all application data.
-
-## Decisions still needed
-
-| Question | Proposed approach, subject to confirmation |
-| --- | --- |
-| Is budget per night or for the whole stay? | Use total stay budget and label it explicitly |
-| How is an empty pitch's guest capacity defined? | Add a maximum guest count to each plot |
-| How is a past/completed booking determined? | Define the date or explicit completion rule before reports |
-| What if some bookings cannot be reassigned? | Block removal and preserve all current assignments |
-| How should a moved booking's price change? | Preserve the agreed price; confirm with the lecturer |
-
-## Brief inconsistencies
-
-The brief contains an unrelated vaccination sentence and repeated instructions
-about obfuscation. They conflict with the campsite scope and understandable
-coursework code. They are not treated as system features. Ask the lecturer for
-clarification if needed; keep implementation readable and relevant.
+The unrelated vaccination sentence and obfuscation instructions in the brief
+are not treated as campsite features. Keep coursework code readable and confirm
+any actual assessment ambiguity with the lecturer.

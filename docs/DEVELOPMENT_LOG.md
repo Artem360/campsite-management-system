@@ -106,3 +106,46 @@ for model implementation commit `e64b963653010e59d27f135aa7dcbca82d452b25`.
 The logs report 18 domain tests and 16 linked-list tests: 34 total, zero failures,
 zero errors, zero skipped tests, and BUILD SUCCESS. This supersedes the pending
 CI status in the Step 2 entry. The JavaFX view itself did not change.
+
+
+## 2026-09-30 — Review fixes and validated registration
+
+Problem: mutable relationship getters allowed one-sided booking registration;
+plot ownership/ID scope and budgets were ambiguous; trim/isBlank disagreed on
+control and Unicode padding; long demo content could overflow; current docs
+still described entities and services as absent.
+
+Changes and user decisions:
+- One physical plot can join multiple areas of its campsite. Its ID is unique
+  campsite-wide, case-insensitive, and the object owns one shared booking list.
+- Central registration validates ownership/IDs/preferences/overlaps before
+  adding one booking to the system, guest and plot. Read-only live views prevent
+  callers from mutating those lists. Ownership also prevents cross-system reuse.
+- Budgets are nightly EUR amounts, normalized to two cents with no silent rounding.
+  Agreed quote drives budget checking and total calculation.
+- Pitches have no supplied beds/bedrooms and explicit capacity. Dwellings require
+  electricity, a bedroom and sleeping places sufficient for maximum capacity;
+  a double bed counts as two places. No further category requirements were given.
+- Unfinished bookings, including started stays, can be cancelled. Cancellation
+  retains history and frees availability. Departure automatically yields COMPLETED.
+- Required/optional text uses consistent Unicode/control edge normalization;
+  required blank validation happens afterwards.
+- JavaFX demo gains a fit-to-width ScrollPane. Documentation now distinguishes
+  implemented rules from future allocation, reports, removal and persistence.
+- Future removal must fail without changes if complete reassignment is impossible;
+  this is a confirmed policy, not an implemented removal operation.
+
+Validation: model/structures compile with Java 17's compiler module. A temporary
+executable smoke harness passed shared plot/link, overlap, nightly total,
+cancellation/completion, normalization, money, capacity and ownership checks.
+This harness is not a Maven/JUnit run. Added 13
+JUnit registration/rule tests and updated 18 existing domain tests; 16 list tests
+remain, giving 47 test methods. Local Maven verification is blocked by absent
+Maven/dependencies and restricted dependency download. CI verifies the published
+commit; do not treat historical 34-test results as evidence for these changes.
+The new scrolling behavior needs a desktop manual check, described in README.
+
+Limitations: single-threaded in-memory model; IDs supplied by callers; no automatic
+allocation, grouped reports, persistence, refund rules or booking forms. Explicit
+date overloads are testing/reporting controls, not clock security. Reassignment
+pricing and separate zone-membership removal remain future decisions.

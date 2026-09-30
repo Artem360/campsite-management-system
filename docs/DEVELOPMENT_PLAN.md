@@ -1,0 +1,38 @@
+# Development plan
+
+Build each stage on the preceding stages. Write useful tests alongside each
+business rule, update documentation and use a detailed English commit body.
+
+| Step | Tasks | Acceptance criteria | Status |
+| --- | --- | --- | --- |
+| 1 | Maven, JavaFX startup, Node, linked list, cursor, tests, documentation, Git | Build and tests pass; desktop demo opens; repository published | Source prepared; runtime checks and publication pending |
+| 2 | Campsite, area, plot, guest, booking and preferences model | Fields and relationships documented and validated | Planned |
+| 3 | Add entities, identifiers and validation | Duplicate area IDs rejected within a campsite | Planned |
+| 4 | Preference filtering, overlap checks and automatic assignment | Valid stays assigned; overlapping or unmatched requests rejected | Planned |
+| 5 | Cancellation, grouped reports and guest history | Cancellation frees availability; reports show correct groups and totals | Planned |
+| 6 | Real JavaFX forms, navigation and validation messages | Main user flows work through the interface | Planned |
+| 7 | Smart search across campsites | Required constraints respected; best matching result explained | Planned |
+| 8 | Safe plot removal and reassignment | Assignments remain valid; failure cannot lose bookings | Planned |
+| 9 | Save/load and confirmed reset | Restart preserves all relationships; invalid files leave current data intact | Planned |
+| 10 | Integration checks, documentation review and demonstration preparation | Explain all code and demonstrate every marking criterion | Planned |
+
+## Marking checklist
+
+| Criterion | Weight |
+| --- | --- |
+| Custom ADTs | 10% |
+| Create/add facilities | 15% |
+| Cancel booking | 5% |
+| Structured pending booking view | 8% |
+| Guest record | 6% |
+| Interactive drill-down | 8% |
+| Smart find | 8% |
+| Remove plot | 6% |
+| Reset | 5% |
+| Save/load | 8% |
+| JavaFX interface | 6% |
+| JUnit testing, minimum six useful tests | 5% |
+| General quality and tooling | 10% |
+
+Passing linked-list tests alone does not test the complete application. Add
+booking, report, reassignment and persistence tests when those features exist.

@@ -61,3 +61,11 @@ The remote environment cannot write to the user's Windows drive. Clone the
 published repository into the requested Windows folder, run `mvn verify`, and
 manually check the JavaFX list demo using `mvn javafx:run`. Desktop behaviour
 has not been verified by the agent. Domain entities remain the next development step.
+
+## 2026-09-30 - User-confirmed desktop validation
+
+The user reported that all required dependencies work and the graphical
+interface has been tested on their Windows computer. This completes the
+remaining Step 1 manual check. The agent did not observe the desktop session
+and no specific operating-system build, screenshots or detailed test checklist
+were supplied. Step 2 can now proceed: implement and test the domain model.

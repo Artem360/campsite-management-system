@@ -65,6 +65,8 @@ be ready to explain the data structures and algorithms during the demonstration.
 GitHub Actions successfully ran `mvn verify` on Java 17 for implementation commit
 `ab91a0f97984bab994be9e9fd1864c7c5f955c6e` on 2026-09-30.
 All 16 tests passed with zero failures, errors or skipped tests. Maven reported
-`BUILD SUCCESS`. The JavaFX desktop window has not yet been manually tested.
+`BUILD SUCCESS`. The user confirmed on 2026-09-30 that the application runs and the JavaFX
+graphical interface was tested on their Windows computer. This is a user-reported
+manual check, not an agent-observed desktop test.
 
 Build evidence: [Build and test, run 1](https://github.com/Artem360/campsite-management-system/actions/runs/36697948636).

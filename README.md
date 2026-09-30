@@ -8,7 +8,9 @@ linked data structures and a JavaFX interface.
 
 Step 1 provides the Maven configuration, a JavaFX startup window, a custom singly
 linked list and 16 JUnit tests. The window demonstrates adding, viewing and
-clearing list values. It does not create actual campsites or bookings yet.
+clearing list values. Step 2 adds domain records, field validation, custom
+relationship lists and 18 domain tests. The GUI remains the Step 1 list demo;
+entity forms and booking services are planned for later steps.
 
 ## Requirements
 
@@ -43,6 +45,8 @@ Restart the terminal and VS Code after changing environment variables.
 | `src/main/java/com/booking/App.java` | JavaFX startup and list demo |
 | `src/main/java/com/booking/structures/` | Custom nodes, linked list and cursor |
 | `src/test/java/com/booking/structures/` | JUnit tests for the linked list |
+| `src/main/java/com/booking/model/` | Domain records and constructor validation |
+| `src/test/java/com/booking/model/` | Domain validation and relationship tests |
 | `docs/` | System design, development plan and progress history |
 | `.github/workflows/` | GitHub Actions build and test configuration |
 

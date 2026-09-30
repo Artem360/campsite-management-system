@@ -5,6 +5,7 @@ This folder is the ongoing description of the system. Update it alongside code.
 | Document | Contents |
 | --- | --- |
 | [System design](SYSTEM_DESIGN.md) | Scope, model, business rules and architecture |
+| [Domain model](DOMAIN_MODEL.md) | Implemented records, fields and validation |
 | [Linked list](LINKED_LIST.md) | How the implemented data structure works |
 | [Development plan](DEVELOPMENT_PLAN.md) | Ordered tasks and acceptance criteria |
 | [Development log](DEVELOPMENT_LOG.md) | Completed work and actual validation |

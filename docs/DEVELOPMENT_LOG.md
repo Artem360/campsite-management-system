@@ -69,3 +69,32 @@ interface has been tested on their Windows computer. This completes the
 remaining Step 1 manual check. The agent did not observe the desktop session
 and no specific operating-system build, screenshots or detailed test checklist
 were supplied. Step 2 can now proceed: implement and test the domain model.
+
+## 2026-09-30 - Step 2 domain model
+
+### Changes
+
+- Added CampsiteSystem, Campsite, CampingArea, Plot, Guest, Booking,
+  BookingPreferences and Facility, with PlotType and BookingStatus enums.
+- Added constructor checks for required text, IDs, star rating, dimensions,
+  capacity, dates, money and the static-dwelling electricity rule.
+- Kept every group of records in CustomLinkedList and all models independent
+  of JavaFX. Guest history and plot bookings can refer to the same booking.
+- Kept preferences and the agreed nightly price immutable, with exact total
+  price calculation using BigDecimal and an exclusive departure date.
+- Authored 18 domain JUnit methods before creating the model implementation.
+- Added a junior-friendly domain guide and updated scope and progress docs.
+
+### Validation and limitations
+
+The source diff passes git diff --check. The agent environment still has no
+Maven or JDK compiler, so there was no local red/green JUnit run. GitHub Actions
+will compile and execute the new tests after publication. Do not interpret the
+previous 16-test result as a result for Step 2.
+
+Model construction does not register entities, enforce ID uniqueness, check
+availability or reserve a plot. These belong to Steps 3 and 4. Lists are mutable
+for now; application code must eventually use services to preserve relationships.
+The GUI continues to demonstrate the custom list only. No Step 2 GUI check is
+claimed. Total-stay budget, explicit maximum guest capacity and the two broad
+plot categories remain documented modelling assumptions.

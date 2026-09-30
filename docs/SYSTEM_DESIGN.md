@@ -9,35 +9,38 @@ A guest may have bookings in several campsites.
 Implemented in Step 1: custom linked storage, its cursor, test definitions,
 Maven build configuration and a JavaFX list demonstration.
 
-Planned: every domain entity and operation described below. The demo strings
-are not campsite records and there is no persistence or booking service yet.
+Implemented in Step 2: the domain classes listed below, custom lists for their
+relationships, constructor validation, immutable preferences, and exact booking
+price calculation. The demo strings are not campsite records. Registration,
+availability checks, booking operations and persistence are still planned.
 
-## Planned domain model
+## Implemented domain model
 
-| Entity | Planned information |
+| Entity | Information |
 | --- | --- |
-| CampsiteSystem | List of campsites, list of guests and generated identifier counters |
+| CampsiteSystem | List of campsites and list of guests; ID generation is planned for Step 3 |
 | Campsite | Identifier, name, address, stars, contacts, facilities and camping areas |
 | CampingArea | Identifier unique within its campsite, description and plots |
 | Plot | Identifier, type, power, bedrooms, beds, area in square metres, capacity, facilities, nightly price, photo URL and bookings |
-| Guest | Generated identifier, name, date of birth, contacts, notes and booking history |
-| Booking | Generated identifier, guest, assigned plot, arrival, departure, preferences, status and agreed nightly price |
+| Guest | Positive numeric identifier, name, date of birth, contacts, notes and booking history |
+| Booking | Positive numeric identifier, guest, assigned plot, arrival, departure, preferences, status and agreed nightly price |
 | BookingPreferences | Requested type, guest count, power requirement, minimum area, minimum bedrooms and budget |
 | Facility | One named campsite or plot facility |
 
 The campsite contains areas; an area contains plots; a plot contains active
 booking references. The guest history refers to the same booking objects.
-Changing an assignment updates the one shared booking rather than creating a
-second booking with conflicting details. Parent ownership and references will
-be specified in code when the domain model is implemented.
+The model stores shared booking references. Reassignment is planned and has no
+mutation API yet. Containment is one-way: campsite to area to plot. There are no
+parent references to synchronize. See [Domain model](DOMAIN_MODEL.md) for current
+validation rules and the boundary between records and services.
 
-Prices should use `BigDecimal` to avoid rounding errors in money calculations.
-Dates should use `LocalDate`. These are value types, not collection classes.
+Prices use `BigDecimal` to avoid rounding errors in money calculations.
+Dates use `LocalDate`. These are value types, not collection classes.
 
 ## Planned layers
 
 1. `structures`: custom nodes, lists and cursors (implemented).
-2. `model`: domain entities and their fields (planned).
+2. `model`: domain entities, field validation and value calculations (implemented).
 3. `service`: validation, booking, searching, cancellation and reassignment (planned).
 4. `persistence`: saving and restoring the complete system (planned).
 5. `ui`: JavaFX screens that call services and display their results (planned).

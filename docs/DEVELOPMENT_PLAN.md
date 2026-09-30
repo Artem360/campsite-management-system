@@ -5,7 +5,7 @@ business rule, update documentation and use a detailed English commit body.
 
 | Step | Tasks | Acceptance criteria | Status |
 | --- | --- | --- | --- |
-| 1 | Maven, JavaFX startup, Node, linked list, cursor, tests, documentation, Git | Build and tests pass; desktop demo opens; repository published | Source prepared; runtime checks and publication pending |
+| 1 | Maven, JavaFX startup, Node, linked list, cursor, tests, documentation, Git | Build and tests pass; desktop demo opens; repository published | Published; CI build and 16 tests passed; desktop demo check pending |
 | 2 | Campsite, area, plot, guest, booking and preferences model | Fields and relationships documented and validated | Planned |
 | 3 | Add entities, identifiers and validation | Duplicate area IDs rejected within a campsite | Planned |
 | 4 | Preference filtering, overlap checks and automatic assignment | Valid stays assigned; overlapping or unmatched requests rejected | Planned |

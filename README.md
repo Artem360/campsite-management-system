@@ -62,8 +62,9 @@ be ready to explain the data structures and algorithms during the demonstration.
 
 ## Verification status
 
-The initial source and configuration were reviewed, but compilation, JUnit
-execution and a desktop launch could not be performed in the preparation
-environment: it has no JDK compiler or Maven and cannot download them.
-GitHub Actions is configured to run `mvn verify` after publication; no successful
-CI result is claimed until that workflow has actually completed.
+GitHub Actions successfully ran `mvn verify` on Java 17 for implementation commit
+`ab91a0f97984bab994be9e9fd1864c7c5f955c6e` on 2026-09-30.
+All 16 tests passed with zero failures, errors or skipped tests. Maven reported
+`BUILD SUCCESS`. The JavaFX desktop window has not yet been manually tested.
+
+Build evidence: [Build and test, run 1](https://github.com/Artem360/campsite-management-system/actions/runs/36697948636).

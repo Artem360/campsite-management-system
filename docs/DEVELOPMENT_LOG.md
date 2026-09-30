@@ -35,3 +35,29 @@ approval to use the browser as a fallback. Intended repository name:
 Create the remote repository, publish the prepared commit and inspect the build
 workflow. Run `mvn verify` and `mvn javafx:run` on a desktop with the required tools.
 Then implement the domain entities in Step 2.
+
+## 2026-09-30 - Repository publication and CI validation
+
+### Changes
+
+- Created the private `Artem360/campsite-management-system` repository with user authorization.
+- Published the English README and complete Step 1 foundation on `main`.
+- Used a detailed English subject and body for every published commit.
+- Updated the README, linked-list guide and development plan with actual build results.
+
+### Validation
+
+GitHub Actions run `36697948636`, job `109830324701`, successfully executed
+`mvn --batch-mode --no-transfer-progress verify` for implementation commit
+`ab91a0f97984bab994be9e9fd1864c7c5f955c6e` using Java 17.
+The logs report 16 tests, zero failures, zero errors, zero skipped tests and
+`BUILD SUCCESS`. Source publication is complete. The earlier preparation entry
+records the limitations at that time; this entry supersedes its publication
+and CI status.
+
+### Remaining work
+
+The remote environment cannot write to the user's Windows drive. Clone the
+published repository into the requested Windows folder, run `mvn verify`, and
+manually check the JavaFX list demo using `mvn javafx:run`. Desktop behaviour
+has not been verified by the agent. Domain entities remain the next development step.

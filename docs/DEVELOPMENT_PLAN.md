@@ -10,8 +10,8 @@ business rule, update documentation and use a detailed English commit body.
 | 3 | Register entities and enforce identifiers | Area IDs unique per campsite; physical plot IDs unique across zones; protected relationships | Complete in the model: validated registration and automatic numeric IDs for campsites, guests and bookings |
 | 4 | Preference filtering, overlap checks and automatic assignment | Valid stays assigned; overlapping or unmatched requests rejected | Complete in the model: first-match allocation, shared rules, generated booking IDs; GUI forms implemented in Step 6 |
 | 5 | Cancellation, grouped reports and guest history | Cancellation frees availability; reports show correct groups and totals | Complete in model/reporting: cancellation, unique grouped totals and guest history; report screens implemented in Step 6 |
-| 6 | Real JavaFX forms, navigation and validation messages | Main user flows work through the interface | Implemented; automated real-control checks in CI; Windows manual check outstanding |
-| 7 | Smart search across campsites | Required constraints respected; best matching result explained | Planned |
+| 6 | Real JavaFX forms, navigation and validation messages | Main user flows work through the interface | Complete; CI checks passed; user reported manual GUI test passed on 2026-10-01 |
+| 7 | Smart search across campsites | Required constraints respected; best matching result explained | Implemented; CI passed 111 tests; new search UI manual check outstanding |
 | 8 | Safe plot removal and reassignment | Assignments remain valid; failure cannot lose bookings | Planned |
 | 9 | Save/load and confirmed reset | Restart preserves all relationships; invalid files leave current data intact | Planned |
 | 10 | Integration checks, documentation review and demonstration preparation | Explain all code and demonstrate every marking criterion | Planned |

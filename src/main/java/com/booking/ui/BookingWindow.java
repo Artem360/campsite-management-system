@@ -5,7 +5,7 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
-/** Four desktop workflows sharing one in-memory model. */
+/** Five desktop workflows sharing one in-memory model. */
 public final class BookingWindow extends VBox {
     public BookingWindow(CampsiteSystem system) {
         if (system == null) { throw new IllegalArgumentException("System is required."); }
@@ -16,18 +16,21 @@ public final class BookingWindow extends VBox {
         GuestPane guests = new GuestPane(system);
         BookingPane bookings = new BookingPane(system);
         ReportsPane reports = new ReportsPane(system);
+        SmartSearchPane search = new SmartSearchPane(system);
         TabPane tabs = new TabPane(); tabs.setId("mainTabs");
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         tabs.getTabs().add(tab("Campsites", campsites));
         tabs.getTabs().add(tab("Guests", guests));
         tabs.getTabs().add(tab("New booking", bookings));
         tabs.getTabs().add(tab("Reports", reports));
+        tabs.getTabs().add(tab("Smart search", search));
         tabs.getSelectionModel().selectedIndexProperty().addListener((observable, previous, current) -> {
             switch (current.intValue()) {
                 case 0 -> campsites.refresh();
                 case 1 -> guests.refresh();
                 case 2 -> bookings.refresh();
                 case 3 -> reports.refresh();
+                case 4 -> search.refresh();
                 default -> { }
             }
         });

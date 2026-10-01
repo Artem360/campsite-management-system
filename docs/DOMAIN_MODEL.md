@@ -173,3 +173,13 @@ Long.MAX_VALUE exhaustion fails rather than wrapping. String area/plot IDs
 remain caller-selected labels subject to their existing uniqueness rules.
 Creation and duplicate checks use sequential custom cursors; no standard maps
 or collections store records. Seven additional tests cover automatic IDs.
+
+
+## Smart search API (Step 7)
+
+CampsiteSystem.findBestPlot(SmartSearchRequest) searches across registered sites
+without writes. CampsiteSystem.createBooking(Guest, SmartSearchResult) rechecks
+and reserves exactly the reviewed plot. Explicit-date overloads support tests.
+Booking.getSearchRequest() retains immutable original star/facility/date criteria
+for search-created bookings; it returns null for existing area-only bookings.
+See [smart search](SMART_SEARCH.md) for ranking, normalization and guarantees.

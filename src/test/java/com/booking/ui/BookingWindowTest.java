@@ -185,4 +185,48 @@ class BookingWindowTest {
             } catch (Exception exception) { throw new IllegalStateException(exception); }
         });
     }
+    @Test void smartSearchPreviewsWithoutWritesThenBooksReviewedPlot() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(4); fill("searchBudget", "12.35");
+            date("searchDepartureDate", LocalDate.now().plusDays(4)); click("findBestPlot");
+            assertTrue(system.getBookings().isEmpty()); assertTrue(text("searchResult").contains("37.05"));
+            assertTrue(text("searchResult").contains("does not reserve"));
+            click("bookSearchResult"); assertEquals(1, system.getBookings().size());
+            assertNotNull(system.getBookings().get(0).getSearchRequest());
+            assertTrue(((Button) window.lookup("#bookSearchResult")).isDisabled());
+        });
+    }
+    @Test void smartSearchFiltersAndInvalidatesEditedCriteria() throws Exception {
+        fx(() -> {
+            setupRecords(); system.getCampsites().get(0).addFacility(new Facility("Pool"));
+            screen(4); fill("requiredCampsiteFacilities", "pool; POOL"); click("findBestPlot");
+            assertFalse(((Button) window.lookup("#bookSearchResult")).isDisabled());
+            fill("searchStars", "5"); assertTrue(((Button) window.lookup("#bookSearchResult")).isDisabled());
+            click("findBestPlot"); assertTrue(text("searchMessage").contains("No available plot"));
+            assertTrue(system.getBookings().isEmpty());
+            fill("searchStars", "3");
+            ((DatePicker) window.lookup("#searchDepartureDate")).getEditor().setText("bad-date");
+            click("findBestPlot"); assertTrue(text("searchMessage").contains("Departure"));
+        });
+    }
+    @Test void smartSearchStalePreviewIsRejectedAndProducesReviewImage() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(4); fill("preferredPlotFacilities", "Water"); click("findBestPlot");
+            window.applyCss(); window.layout();
+            var image = window.snapshot(null, null);
+            BufferedImage output = new BufferedImage((int) image.getWidth(), (int) image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < output.getHeight(); y++) {
+                for (int x = 0; x < output.getWidth(); x++) { output.setRGB(x, y, image.getPixelReader().getArgb(x, y)); }
+            }
+            try { ImageIO.write(output, "png", Path.of("target/smart-search-smoke.png").toFile()); }
+            catch (Exception exception) { throw new IllegalStateException(exception); }
+            Campsite site = system.getCampsites().get(0);
+            system.createBooking(system.getGuests().get(0), site.getAreas().get(0), LocalDate.now().plusDays(1),
+                    LocalDate.now().plusDays(2), new BookingPreferences(PlotType.PITCH, 2, false, 0, 0, new BigDecimal("20")));
+            click("bookSearchResult"); assertEquals(1, system.getBookings().size());
+            assertTrue(text("searchMessage").contains("overlapping"));
+            assertTrue(((Button) window.lookup("#bookSearchResult")).isDisabled());
+        });
+    }
+
 }

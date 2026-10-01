@@ -287,3 +287,42 @@ documentation index and plan. A new manual Windows/keyboard usability check is
 still required; prior list-demo checks do not validate this replacement UI.
 There is no persistence, smart search, editing or plot removal in this step.
 Session-only storage is disclosed in the window. Four planned steps (7–10) remain.
+
+
+## 2026-10-01 — Step 6 manual confirmation and Step 7 smart search
+
+The user reported manual GUI testing successful for Step 6 commit 9995525.
+This is user-reported Windows validation, not an agent-observed keyboard test,
+and does not validate the subsequent Smart search tab.
+
+Implemented immutable copied/deduplicated SmartSearchRequest facility lists,
+read-only cross-site search and SmartSearchResult quotes with explanations.
+Required filters include existing booking preferences, dates, minimum stars and
+separate campsite/plot facilities. Ranking uses unique preferred matches, then
+lower stay price, then first encountered. Shared physical plots are visited once.
+Booking from a preview revalidates ownership, membership, dates, requirements,
+quote and availability, reserves the reviewed plot only, and preserves original
+search criteria. Failed/stale requests do not write relationships or consume IDs.
+
+Added the fifth scrollable desktop tab with criteria, semicolon facility fields,
+explained preview and separate Book this plot action. Criteria edits and tab
+refresh invalidate previews; model submission checks concurrent availability.
+Wrote fourteen model tests before the new rules and three real-control tests.
+Total suite: 111 tests. Local Java 17 model/structure/report compilation and
+whitespace checks passed; Maven/JavaFX dependencies are unavailable locally.
+Full Maven verify and synthetic screenshots run in GitHub Actions before main
+promotion; no local JUnit/UI success is claimed. Updated all current guides,
+plan, design, API documentation and manual search checklist. New Step 7 Windows
+manual testing remains outstanding. Three planned stages (8–10) remain.
+
+
+### Executed Step 7 validation
+
+GitHub Actions [run 36849952897](https://github.com/Artem360/campsite-management-system/actions/runs/36849952897)
+verified source candidate 792b362 with BUILD SUCCESS: 111 tests, zero failures,
+errors or skips, including 14 smart-search model and 13 real JavaFX tests.
+The agent inspected the generated smart-search image: the tab labels, criteria,
+wrapped guidance and vertical scrolling rendered correctly. The artifact is
+11154654353, digest sha256:cc5641593c4f1422f4e5120a0cbeeb781cb468f2b7a792096cf38cac01813905.
+The subsequent documentation-only update records this evidence and corrects
+current design wording; production/test sources are unchanged from that run.

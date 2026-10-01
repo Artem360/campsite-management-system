@@ -4,13 +4,16 @@
 
 The application uses custom linked storage for multiple campsites, zones,
 physical plots, guests and bookings. The JavaFX interface is still a list demo,
-now wrapped in a ScrollPane for overflow and smaller windows. Domain forms
-and automatic plot selection are not implemented.
+now wrapped in a ScrollPane for overflow and smaller windows. Automatic plot selection is implemented in the model; domain forms are planned.
 
 `CampsiteSystem` is the entry point for validated registration and cancellation.
 Its single booking registration operation checks membership, unique ID,
 preferences, EUR nightly budget and overlap before creating all three links:
 system registry, guest history and physical plot booking list.
+`createBooking` searches the selected area in insertion order and chooses the
+first matching free physical plot, using its current nightly price and a generated
+booking ID. It then delegates to the same registration operation. No-match and
+invalid requests leave all relationships unchanged.
 Model constructors alone never reserve accommodation. Read-only live ListViews
 protect relationship lists. Business rules remain outside JavaFX handlers.
 See [Domain model](DOMAIN_MODEL.md) for field rules and API examples.
@@ -37,7 +40,9 @@ from automatic completion; reaching departure does not mark a stay CANCELLED.
 Dates are arrival-inclusive/departure-exclusive. Adjacent stays do not overlap.
 Shared zones never provide extra availability: the physical plot has one list.
 Cancelled and completed bookings remain in guest and plot history; cancellation
-alone releases booked dates. IDs are supplied by callers, with duplicate checks.
+alone releases booked dates. Explicit registration accepts caller IDs with duplicate checks. Automatic
+creation generates booking IDs above the highest registered ID, including history;
+campsite and guest IDs are still supplied by callers.
 
 ## Structure and constraints
 
@@ -52,11 +57,16 @@ screen; the main argument array is the standard launcher signature.
 Cursors support sequential traversal. Operations are single-threaded; do not
 mutate a list during traversal. No framework or database is required.
 
-## Planned allocation, reporting and smart search
+## Implemented allocation and planned reporting/search
 
-First-match allocation will inspect a selected area, then use central booking
-registration to validate the chosen physical plot. Search failure creates no
-booking. Smart search will filter campsite stars/facilities and plot requirements,
+First-match allocation inspects a selected area and uses central registration.
+It shares preference and overlap helpers with explicitly registered bookings.
+A shared plot occupied through another zone is still unavailable; adjacent stays
+are accepted and cancelled history does not block dates. Failure creates no
+booking and consumes no identifier. The first suitable plot wins even if a later
+plot is cheaper. Search stays within the selected area.
+
+Smart search will filter campsite stars/facilities and plot requirements,
 then rank preferred facilities, price and traversal order using a documented
 stable tie rule. Flexible dates remain a future design choice.
 

@@ -149,3 +149,38 @@ Limitations: single-threaded in-memory model; IDs supplied by callers; no automa
 allocation, grouped reports, persistence, refund rules or booking forms. Explicit
 date overloads are testing/reporting controls, not clock security. Reassignment
 pricing and separate zone-membership removal remain future decisions.
+
+
+## 2026-10-01 — Step 4: automatic plot assignment
+
+Problem: booking registration required a caller-selected plot; users could not
+request a stay in an area and let the model choose matching accommodation.
+
+Implemented `createBooking` with a registered guest, selected area, dates and
+original preferences, plus a deterministic reference-date overload. The model
+traverses the area's custom plot list and selects the first matching free plot.
+Type, capacity, electricity, floor area, bedrooms and nightly EUR budget are
+mandatory. Price ranking and searching outside the selected area are not part
+of this step. Shared physical plot histories enforce conflicts across zones.
+
+Extracted matching/availability helpers so automatic and explicit registration
+use the same rules. Automatic creation quotes the current plot price, preserves
+preferences and delegates the final writes to central booking registration.
+Generated booking IDs exceed every registered ID, including manual and cancelled
+history. Exhausted IDs fail without overflow; failed requests consume no ID.
+Campsite/guest identifiers remain caller-supplied.
+
+Validation: added 13 JUnit tests before implementation for first-match order,
+all filters, dwelling bedrooms, occupied/shared plots, adjacency, cancellation,
+no-match/occupied failure without partial writes, selected-area scope, invalid
+input, mixed manual/generated IDs, exhaustion and the current-date overload.
+Total suite: 60 test methods. Java 17 compiler-module compilation and a temporary
+executable allocation smoke harness passed; git diff --check passed. Maven and
+dependencies are unavailable locally. GitHub Actions will run full mvn verify
+on the candidate commit before it is promoted to main; no new JUnit success is
+claimed here before that run.
+
+Documentation: updated README, model API example, system design and plan.
+Step 4 is complete in the model. Grouped reports are the next functional stage;
+GUI forms, smart search, reassignment and persistence remain planned. The GUI
+was not changed in this step and has not received a new manual desktop check.

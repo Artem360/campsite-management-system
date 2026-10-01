@@ -1,6 +1,7 @@
 package com.booking.model;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import com.booking.structures.CustomLinkedList;
 import com.booking.structures.ListCursor;
 import com.booking.structures.ListView;
@@ -89,32 +90,82 @@ public class CampsiteSystem {
         while (registered.hasNext()) {
             if (registered.next().getId() == booking.getId()) { throw invalid("Duplicate booking ID."); }
         }
-        requireMatch(booking);
-        ListCursor<Booking> existing = plot.getBookings().cursor();
-        while (existing.hasNext()) {
-            Booking other = existing.next();
-            if (other.getStatus(today) != BookingStatus.CANCELLED
-                    && booking.getArrival().isBefore(other.getDeparture())
-                    && other.getArrival().isBefore(booking.getDeparture())) {
-                throw invalid("Plot already has an overlapping booking.");
-            }
+        if (!matches(plot, booking.getPreferences(), booking.getAgreedNightlyPrice())) {
+            throw invalid("Plot or agreed nightly price does not meet the booking preferences.");
+        }
+        if (!isAvailable(plot, booking.getArrival(), booking.getDeparture(), today)) {
+            throw invalid("Plot already has an overlapping booking.");
         }
         bookings.add(booking);
         guest.addBooking(booking);
         plot.addBooking(booking);
     }
 
-    private void requireMatch(Booking booking) {
-        Plot plot = booking.getPlot();
-        BookingPreferences requested = booking.getPreferences();
-        if (plot.getType() != requested.getType()
-                || plot.getMaximumGuests() < requested.getGuestCount()
-                || (requested.isElectricityRequired() && !plot.hasElectricity())
-                || plot.getAreaSquareMetres() < requested.getMinimumAreaSquareMetres()
-                || plot.getBedrooms() < requested.getMinimumBedrooms()
-                || booking.getAgreedNightlyPrice().compareTo(requested.getMaximumNightlyPrice()) > 0) {
-            throw invalid("Plot or agreed nightly price does not meet the booking preferences.");
+    /** Selects the first matching free plot in the area's insertion order. */
+    public Booking createBooking(Guest guest, CampingArea area, LocalDate arrival,
+                                 LocalDate departure, BookingPreferences preferences) {
+        return createBooking(guest, area, arrival, departure, preferences, LocalDate.now());
+    }
+
+    public Booking createBooking(Guest guest, CampingArea area, LocalDate arrival,
+                                 LocalDate departure, BookingPreferences preferences, LocalDate today) {
+        ModelValidation.required(guest, "Guest");
+        ModelValidation.required(area, "Area");
+        ModelValidation.required(arrival, "Arrival");
+        ModelValidation.required(departure, "Departure");
+        ModelValidation.required(preferences, "Preferences");
+        ModelValidation.required(today, "Today");
+        if (guest.owner != this || area.owner == null || area.owner.owner != this) {
+            throw invalid("Guest and selected area must be registered in this system.");
         }
+        if (!departure.isAfter(arrival)) { throw invalid("Departure must be after arrival."); }
+        if (!departure.isAfter(today)) { throw invalid("Requested stay has already ended."); }
+
+        ListCursor<Plot> plots = area.getPlots().cursor();
+        while (plots.hasNext()) {
+            Plot plot = plots.next();
+            if (matches(plot, preferences, plot.getNightlyPrice())
+                    && isAvailable(plot, arrival, departure, today)) {
+                Booking booking = new Booking(nextBookingId(), guest, plot, arrival, departure,
+                        preferences, plot.getNightlyPrice());
+                registerBooking(booking, today);
+                return booking;
+            }
+        }
+        throw invalid("No available plot in the selected area meets all booking requirements.");
+    }
+
+    private long nextBookingId() {
+        long maximum = 0;
+        ListCursor<Booking> cursor = bookings.cursor();
+        while (cursor.hasNext()) {
+            long id = cursor.next().getId();
+            if (id > maximum) { maximum = id; }
+        }
+        if (maximum == Long.MAX_VALUE) { throw invalid("No further booking IDs are available."); }
+        return maximum + 1;
+    }
+
+    private boolean matches(Plot plot, BookingPreferences requested, BigDecimal nightlyPrice) {
+        return plot.getType() == requested.getType()
+                && plot.getMaximumGuests() >= requested.getGuestCount()
+                && (!requested.isElectricityRequired() || plot.hasElectricity())
+                && plot.getAreaSquareMetres() >= requested.getMinimumAreaSquareMetres()
+                && plot.getBedrooms() >= requested.getMinimumBedrooms()
+                && nightlyPrice.compareTo(requested.getMaximumNightlyPrice()) <= 0;
+    }
+
+    private boolean isAvailable(Plot plot, LocalDate arrival, LocalDate departure, LocalDate today) {
+        ListCursor<Booking> cursor = plot.getBookings().cursor();
+        while (cursor.hasNext()) {
+            Booking existing = cursor.next();
+            if (existing.getStatus(today) != BookingStatus.CANCELLED
+                    && arrival.isBefore(existing.getDeparture())
+                    && existing.getArrival().isBefore(departure)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void cancelBooking(Booking booking) { cancelBooking(booking, LocalDate.now()); }

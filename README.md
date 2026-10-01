@@ -12,7 +12,8 @@ clearing list values. Step 2 adds domain records, field validation, custom
 relationship lists and 18 domain tests. The GUI remains the Step 1 list demo;
 the demo now scrolls. Validated model registration, shared plots across zones,
 nightly EUR budgets, overlap checking, cancellation and automatic completion
-are implemented. Entity forms, automatic allocation and persistence remain planned.
+and first-match automatic allocation within a selected zone are implemented.
+Entity forms, smart search and persistence remain planned.
 See [domain rules and API](docs/DOMAIN_MODEL.md).
 
 ## Requirements
@@ -91,7 +92,8 @@ module. A separate executable assertion harness passed checks of shared plots,
 consistent booking links, overlap rejection, nightly totals, cancellation,
 completion, normalization, EUR precision and capacity. Maven and JavaFX/JUnit dependencies are unavailable in this execution
 environment; GitHub Actions runs `mvn verify` for the published commit.
-The suite now defines 47 tests (16 structures, 18 domain, 13 registration).
+The suite now defines 60 tests (16 structures, 18 domain, 13 registration,
+13 automatic allocation).
 Historical CI results above apply to their stated commits, not this new change.
 The previous user-confirmed desktop check predates the ScrollPane change.
 
@@ -99,3 +101,18 @@ For a new manual GUI check, run `mvn javafx:run`, resize the window smaller and
 add enough demo items to overflow it. Confirm the vertical scrollbar reaches
 all controls, wrapped items remain readable and Clear resets the demo.
 This interface still demonstrates custom storage rather than booking forms.
+
+
+## Automatic allocation (Step 4)
+
+Call `CampsiteSystem.createBooking` with a registered guest, selected area, stay
+and preferences. It chooses the first suitable free plot in the area's insertion
+order, preserves preferences, quotes the plot's nightly EUR price, generates a
+booking ID and registers all relationships. Invalid or unmatched requests leave
+the system unchanged. See the [API example and rules](docs/DOMAIN_MODEL.md).
+This is a model operation; the desktop window remains the scrolling list demo.
+
+Step 4 local validation: Java 17 model/structure compilation and a temporary
+executable allocation smoke harness passed. Full Maven/JUnit verification runs
+in GitHub Actions; local Maven/dependencies remain unavailable. The smoke harness
+is separate from the JUnit suite and does not substitute for it.

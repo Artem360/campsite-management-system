@@ -23,7 +23,9 @@ Distinct plot objects cannot reuse an ID anywhere within the same campsite;
 different campsites may use the same label. Area IDs are unique per campsite.
 String IDs compare case-insensitively after edge normalization: `P1` and `p1`
 are the same ID. Numeric campsite, guest and booking IDs are unique per system.
-The caller currently supplies IDs; automatic generation remains planned.
+Explicit registration still accepts caller-supplied IDs. Automatic booking
+creation generates an ID greater than every registered booking ID, including
+cancelled/completed history. Campsite and guest IDs are still caller-supplied.
 
 Ownership fields and relationship mutation methods are package-private.
 Getters return a live `ListView` with size, get, contains and cursor operations,
@@ -53,6 +55,37 @@ all mandatory preferences and date availability before adding the same object
 to the system registry, guest history and physical plot's bookings. An ordinary
 validation failure changes none of these lists. Operations assume a single
 thread; they are not database transactions or concurrent APIs.
+
+## Automatic assignment
+
+`createBooking(guest, area, arrival, departure, preferences)` searches only the
+registered selected area. It uses the same matching/availability helpers as
+explicit registration, traversing plots with a custom cursor in insertion order.
+It selects the first plot satisfying type, capacity, power, minimum area/bedrooms,
+nightly EUR budget and availability. It does not optimize price or search another
+area when there is no match.
+
+```java
+Guest guest = new Guest(1, "Sample Guest", java.time.LocalDate.of(2000, 1, 1),
+        "Sample contact", "");
+system.registerGuest(guest);
+BookingPreferences request = new BookingPreferences(PlotType.PITCH, 2, false,
+        20, 0, new java.math.BigDecimal("20.00"));
+java.time.LocalDate arrival = java.time.LocalDate.now().plusDays(1);
+Booking booking = system.createBooking(guest, quiet, arrival, arrival.plusDays(3), request);
+```
+
+The selected plot's advertised nightly price becomes the agreed quote. The
+original preferences object is preserved. Creation generates a booking ID and
+uses `registerBooking` to update the same three shared references. Invalid input,
+no match or exhausted numeric IDs throws IllegalArgumentException without writes.
+Failed creation consumes no ID. Generating an ID scans the central registry;
+Long.MAX_VALUE is rejected instead of wrapping. No separate counter is persisted.
+An overload accepts the reference date, matching the existing status conventions.
+
+Search costs O(P + H + B), where P is visited plots, H is their traversed booking
+histories and B is the system booking count scanned for IDs/registration. Storage
+uses custom linked structures. The model is single-threaded.
 
 ## Field rules
 
@@ -101,10 +134,12 @@ or clock security mechanisms. The default date follows the JVM's local zone.
 
 ## Tests and remaining scope
 
-18 original domain tests, 13 registration/rule tests and 16 linked-list tests
+18 original domain tests, 13 registration/rule tests, 13 automatic assignment
+tests and 16 linked-list tests
 cover constructors, shared links, failed registration without partial writes,
 identifiers/ownership, preference rejection, overlaps/adjacency, nightly budgets,
 cancellation/completion, normalization, EUR precision and sleeping capacity.
 
-Automatic allocation/search, ID generation, grouped reports, reassignment,
+Automatic allocation within one selected area is implemented. Broader smart
+search, campsite/guest ID generation, grouped reports, reassignment,
 plot removal, persistence, reset and domain GUI forms remain planned.

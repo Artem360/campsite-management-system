@@ -6,16 +6,14 @@ linked data structures and a JavaFX interface.
 
 ## Current progress
 
-Step 1 provides the Maven configuration, a JavaFX startup window, a custom singly
-linked list and 16 JUnit tests. The window demonstrates adding, viewing and
-clearing list values. Step 2 adds domain records, field validation, custom
-relationship lists and 18 domain tests. The GUI remains the Step 1 list demo;
-the demo now scrolls. Validated model registration, shared plots across zones,
-nightly EUR budgets, overlap checking, cancellation and automatic completion
-and first-match automatic allocation within a selected zone are implemented.
-Grouped pending report snapshots and guest lookup/history are also implemented.
-Entity forms, report screens, smart search and persistence remain planned.
-See [domain rules and API](docs/DOMAIN_MODEL.md).
+Custom linked storage, domain registration, automatic numeric IDs and first-match
+plot allocation are implemented. Booking rules cover nightly EUR budgets,
+shared physical plots, conflicts, cancellation and automatic completion.
+Grouped reports and guest history use unique totals and stable snapshots.
+The JavaFX desktop now has Campsites, Guests, New booking and Reports tabs,
+with creation forms, facility/zone linking, cancellation and tree drill-down.
+Smart search, physical plot removal/reassignment, persistence/reset and final
+integration remain planned. See the [desktop guide](docs/DESKTOP_UI.md).
 
 ## Requirements
 
@@ -47,7 +45,9 @@ Restart the terminal and VS Code after changing environment variables.
 
 | Location | Purpose |
 | --- | --- |
-| `src/main/java/com/booking/App.java` | JavaFX startup and list demo |
+| `src/main/java/com/booking/App.java` | JavaFX entry point |
+| `src/main/java/com/booking/ui/` | Desktop forms, selectors and report navigation |
+| `src/test/java/com/booking/ui/` | Parsers and real JavaFX workflow tests |
 | `src/main/java/com/booking/structures/` | Custom nodes, linked list, cursor and read-only view |
 | `src/test/java/com/booking/structures/` | JUnit tests for the linked list |
 | `src/main/java/com/booking/model/` | Domain records, registration and booking rules |
@@ -95,16 +95,14 @@ module. A separate executable assertion harness passed checks of shared plots,
 consistent booking links, overlap rejection, nightly totals, cancellation,
 completion, normalization, EUR precision and capacity. Maven and JavaFX/JUnit dependencies are unavailable in this execution
 environment; GitHub Actions runs `mvn verify` for the published commit.
-The suite now defines 79 tests (16 structures, 18 domain, 13 registration,
-13 automatic allocation, 12 reporting and 7 automatic identifiers).
+The suite now defines 94 tests: 79 existing model/structure/report tests,
+5 form-parser tests and 10 real JavaFX workflow tests.
 Historical CI results above apply to their stated commits, not this new change.
 The previous user-confirmed desktop check predates the ScrollPane change.
 
-For a new manual GUI check, run `mvn javafx:run`, resize the window smaller and
-add enough demo items to overflow it. Confirm the vertical scrollbar reaches
-all controls, wrapped items remain readable and Clear resets the demo.
-This interface still demonstrates custom storage rather than booking forms.
-
+For this new interface, follow the [desktop manual checklist](docs/DESKTOP_UI.md).
+CI runs real JavaFX controls in a virtual display and produces a synthetic-data
+review image. A manual Windows check of the replacement interface is outstanding.
 
 ## Automatic allocation (Step 4)
 
@@ -113,7 +111,7 @@ and preferences. It chooses the first suitable free plot in the area's insertion
 order, preserves preferences, quotes the plot's nightly EUR price, generates a
 booking ID and registers all relationships. Invalid or unmatched requests leave
 the system unchanged. See the [API example and rules](docs/DOMAIN_MODEL.md).
-This is a model operation; the desktop window remains the scrolling list demo.
+The desktop New booking form invokes this operation.
 
 Step 4 local validation: Java 17 model/structure compilation and a temporary
 executable allocation smoke harness passed. Full Maven/JUnit verification runs
@@ -128,8 +126,7 @@ lookup/history by ID. Parent totals count shared bookings once. Counts distingui
 registered guests from party places; EUR totals mean full booked stay values.
 Entries and statuses form a stable snapshot at one date. Read the
 [reporting API and examples](docs/REPORTING.md) before composing totals.
-This feature is separate from the current JavaFX list demo; report screens
-remain part of Step 6. Local Java 17 compilation and an executable reporting
+The Step 6 Reports and Guests tabs now display these snapshots. Local Java 17 compilation and an executable reporting
 smoke harness passed; the new full Maven/JUnit check runs in GitHub Actions.
 
 
@@ -140,3 +137,14 @@ register the validated record. Each entity type has a separate system-local
 sequence above its highest registered ID, including manually supplied IDs.
 Failed creation consumes no ID; exhausted long IDs fail without overflow.
 Explicit registration and caller-selected area/plot labels remain supported.
+
+
+## Desktop workflow verification (Step 6)
+
+GitHub Actions runs `mvn verify` through Xvfb with JavaFX software rendering,
+including real-control tests for creation, sharing, facilities, invalid input,
+allocation, tree details, cancellation, guest history and small-window rendering.
+The desktop-test-results artifact includes a synthetic-data screenshot and JUnit
+reports. Local Java 17 can compile non-JavaFX code; Maven/JavaFX dependencies
+remain unavailable locally. See [desktop workflows](docs/DESKTOP_UI.md) for limits
+and the outstanding manual Windows check. Data is currently session-only.

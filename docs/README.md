@@ -6,6 +6,7 @@ This folder is the ongoing description of the system. Update it alongside code.
 | --- | --- |
 | [System design](SYSTEM_DESIGN.md) | Scope, model, business rules and architecture |
 | [Domain model](DOMAIN_MODEL.md) | Records, ownership, registration and booking rules |
+| [Desktop UI](DESKTOP_UI.md) | Forms, navigation, validation and manual desktop checklist |
 | [Reporting](REPORTING.md) | Grouped pending reports, unique totals and guest history |
 | [Linked list](LINKED_LIST.md) | How the implemented data structure works |
 | [Development plan](DEVELOPMENT_PLAN.md) | Ordered tasks and acceptance criteria |

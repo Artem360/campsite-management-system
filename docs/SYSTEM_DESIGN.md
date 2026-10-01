@@ -3,8 +3,9 @@
 ## Implemented scope
 
 The application uses custom linked storage for multiple campsites, zones,
-physical plots, guests and bookings. The JavaFX interface is still a list demo,
-now wrapped in a ScrollPane for overflow and smaller windows. Automatic plot selection is implemented in the model; domain forms are planned.
+physical plots, guests and bookings. The JavaFX interface now provides Campsites, Guests, New booking and Reports
+tabs with scrollable forms and tree drill-down. Automatic plot selection remains
+a model operation. The initial linked-list demonstration has been replaced.
 
 `CampsiteSystem` is the entry point for validated registration and cancellation.
 Its single booking registration operation checks membership, unique ID,
@@ -53,7 +54,8 @@ for supplied IDs. Area and plot string labels remain caller-selected.
 - `model`: entities, validation, registration and cancellation (implemented).
 - `reporting`: grouped report snapshots, summaries and guest history (implemented).
 - Future search/reassignment services can use the model operations.
-- Persistence and domain JavaFX forms are planned.
+- `ui`: JavaFX forms, record selectors, tree drill-down and expected-input messages (implemented).
+- Persistence is planned.
 
 No standard collections, maps, streams or regular arrays store application data.
 BigDecimal and LocalDate are value types. JavaFX child lists only compose the
@@ -82,7 +84,8 @@ party places. Exact EUR totals represent full booked stay values, not revenue.
 Cancelled values remain separate in history. Reports copy status and scalar
 entry values at one consistent date; later mutation requires a fresh report.
 See [Reporting](REPORTING.md) for APIs and snapshot/summary semantics.
-Desktop drill-down screens are still planned.
+Desktop drill-down screens use these snapshots and refresh them on tab entry
+or an explicit Refresh request. See [Desktop UI](DESKTOP_UI.md).
 
 ## Planned removal, persistence and reset
 

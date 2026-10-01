@@ -1,0 +1,188 @@
+package com.booking.ui;
+
+import com.booking.model.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.stage.Stage;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Real JavaFX controls under Xvfb in CI; model assertions verify form outcomes. */
+class BookingWindowTest {
+    private CampsiteSystem system;
+    private BookingWindow window;
+    private Stage stage;
+
+    @BeforeAll static void startToolkit() throws Exception {
+        CountDownLatch ready = new CountDownLatch(1);
+        Platform.startup(() -> { Platform.setImplicitExit(false); ready.countDown(); });
+        assertTrue(ready.await(15, TimeUnit.SECONDS), "JavaFX startup timed out");
+    }
+    @AfterAll static void stopToolkit() { Platform.exit(); }
+    @BeforeEach void openWindow() throws Exception {
+        fx(() -> {
+            system = new CampsiteSystem();
+            window = new BookingWindow(system);
+            stage = new Stage();
+            stage.setScene(new Scene(window, 1000, 800));
+            stage.show();
+            window.applyCss(); window.layout();
+        });
+    }
+    @AfterEach void closeWindow() throws Exception { fx(() -> stage.close()); }
+    private static void fx(Runnable action) throws Exception {
+        FutureTask<Void> task = new FutureTask<>(action, null);
+        Platform.runLater(task);
+        task.get(20, TimeUnit.SECONDS);
+    }
+    private void screen(int index) {
+        ((TabPane) window.lookup("#mainTabs")).getSelectionModel().select(index);
+        window.applyCss(); window.layout();
+    }
+    private void fill(String id, String value) { ((TextField) window.lookup("#" + id)).setText(value); }
+    private void date(String id, LocalDate date) {
+        DatePicker picker = (DatePicker) window.lookup("#" + id);
+        picker.setValue(date); picker.getEditor().setText(date.toString());
+    }
+    private void click(String id) { ((Button) window.lookup("#" + id)).fire(); }
+    private String text(String id) { return ((Label) window.lookup("#" + id)).getText(); }
+    private void setupRecords() {
+        Campsite campsite = system.createCampsite("Sample Lake", "Sample address", 3, "Sample contact");
+        CampingArea area = new CampingArea("A", "Quiet zone");
+        system.registerArea(campsite, area);
+        system.registerPlot(campsite, area, new Plot("P1", PlotType.PITCH, false, 0, 0, 30, 4, new BigDecimal("12.35"), null));
+        system.createGuest("Sample Guest", LocalDate.of(2000, 1, 1), "Sample contact", "");
+    }
+
+    @Test void emptyApplicationGivesGuidanceAndBlocksBookingWithoutRecords() throws Exception {
+        fx(() -> {
+            screen(2); click("createBooking");
+            assertTrue(text("bookingMessage").contains("Guest"));
+            assertTrue(system.getBookings().isEmpty());
+        });
+    }
+    @Test void campsiteAndZoneFormsRegisterRecordsAndRejectDuplicates() throws Exception {
+        fx(() -> {
+            fill("campsiteName", "Sample Lake"); fill("campsiteAddress", "Sample address");
+            fill("campsiteContact", "Sample contact"); click("createCampsite");
+            assertEquals(1, system.getCampsites().size());
+            fill("areaId", "A"); fill("areaDescription", "Quiet zone"); click("createArea");
+            assertEquals(1, system.getCampsites().get(0).getAreas().size());
+            fill("areaId", "a"); click("createArea");
+            assertTrue(text("campsiteMessage").contains("Duplicate"));
+            assertEquals("a", ((TextField) window.lookup("#areaId")).getText());
+            assertEquals(1, system.getCampsites().get(0).getAreas().size());
+        });
+    }
+    @Test void plotCreationAndSharedMembershipUseTheSamePhysicalRecord() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(1); screen(0);
+            fill("areaId", "B"); click("createArea");
+            click("linkPlot");
+            Campsite site = system.getCampsites().get(0);
+            assertSame(site.getAreas().get(0).getPlots().get(0), site.getAreas().get(1).getPlots().get(0));
+            fill("plotId", "P2"); fill("plotPrice", "15.50"); click("createPlot");
+            assertEquals(2, site.getAreas().get(1).getPlots().size());
+        });
+    }
+    @Test void facilityButtonsAttachFacilitiesToSelectedRecords() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(1); screen(0);
+            fill("facilityName", "Pool"); click("addCampsiteFacility");
+            fill("facilityName", "Water point"); click("addPlotFacility");
+            assertEquals("Pool", system.getCampsites().get(0).getFacilities().get(0).getName());
+            assertEquals("Water point", system.getCampsites().get(0).getAreas().get(0).getPlots().get(0).getFacilities().get(0).getName());
+        });
+    }
+    @Test void guestFormRejectsBadDraftThenCreatesAGuestWithAnId() throws Exception {
+        fx(() -> {
+            screen(1); fill("guestName", "Sample Guest"); fill("guestContact", "Sample contact");
+            ((DatePicker) window.lookup("#guestBirthDate")).getEditor().setText("2000-02-30");
+            click("createGuest"); assertTrue(system.getGuests().isEmpty());
+            date("guestBirthDate", LocalDate.of(2000, 1, 1)); click("createGuest");
+            assertEquals(1, system.getGuests().size());
+            assertTrue(text("guestMessage").contains("1"));
+            fill("guestLookupId", "99"); click("loadGuestHistory");
+            assertTrue(text("guestMessage").contains("not found"));
+        });
+    }
+    @Test void bookingFormShowsAllocationAndRejectsOverlapWithoutPartialWrites() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(2);
+            date("arrivalDate", LocalDate.now().plusDays(1));
+            date("departureDate", LocalDate.now().plusDays(4));
+            fill("bookingBudget", "12.35"); click("createBooking");
+            assertEquals(1, system.getBookings().size());
+            assertTrue(text("bookingMessage").contains("P1"));
+            assertTrue(text("bookingMessage").contains("37.05"));
+            click("createBooking");
+            assertTrue(text("bookingMessage").contains("No available plot"));
+            assertEquals(1, system.getGuests().get(0).getBookingHistory().size());
+        });
+    }
+    @Test void invalidTypedDepartureDoesNotUseThePreviousValidDate() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(2);
+            ((DatePicker) window.lookup("#departureDate")).getEditor().setText("not-a-date");
+            click("createBooking");
+            assertTrue(text("bookingMessage").contains("Departure"));
+            assertTrue(system.getBookings().isEmpty());
+        });
+    }
+    @Test void reportDrillDownAndCancellationRefreshModelAndGuestHistory() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(2); click("createBooking");
+            screen(3);
+            @SuppressWarnings("unchecked") TreeView<ReportItem> tree = (TreeView<ReportItem>) window.lookup("#pendingTree");
+            TreeItem<ReportItem> booking = tree.getRoot().getChildren().get(0).getChildren().get(0).getChildren().get(0).getChildren().get(0);
+            tree.getSelectionModel().select(booking);
+            assertTrue(text("reportDetails").contains("Sample Guest"));
+            click("cancelReportedBooking");
+            assertEquals(BookingStatus.CANCELLED, system.getBookings().get(0).getStatus());
+            assertTrue(text("reportSummary").contains("Bookings: 0"));
+            screen(1); fill("guestLookupId", "1"); click("loadGuestHistory");
+            @SuppressWarnings("unchecked") TreeView<ReportItem> history = (TreeView<ReportItem>) window.lookup("#guestHistoryTree");
+            assertEquals(1, history.getRoot().getChildren().get(2).getChildren().size());
+        });
+    }
+    @Test void invalidReportDraftCannotCancelABookingBeforeValidation() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(2); click("createBooking"); screen(3);
+            @SuppressWarnings("unchecked") TreeView<ReportItem> tree = (TreeView<ReportItem>) window.lookup("#pendingTree");
+            tree.getSelectionModel().select(tree.getRoot().getChildren().get(0).getChildren().get(0).getChildren().get(0).getChildren().get(0));
+            ((DatePicker) window.lookup("#reportDate")).getEditor().setText("invalid");
+            click("cancelReportedBooking");
+            assertEquals(BookingStatus.PENDING, system.getBookings().get(0).getStatus());
+            assertTrue(text("reportMessage").contains("Report date"));
+        });
+    }
+    @Test void reportsRenderAtSmallSizeAndProduceAReviewImage() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(2); click("createBooking"); screen(3);
+            stage.setWidth(650); stage.setHeight(500);
+            window.applyCss(); window.layout();
+            assertNotNull(window.lookup("#pendingTree"));
+            assertTrue(text("reportSummary").contains("Bookings: 1"));
+            stage.setWidth(1000); stage.setHeight(800); window.applyCss(); window.layout();
+            var image = window.snapshot(null, null);
+            BufferedImage output = new BufferedImage((int) image.getWidth(), (int) image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < output.getHeight(); y++) {
+                for (int x = 0; x < output.getWidth(); x++) { output.setRGB(x, y, image.getPixelReader().getArgb(x, y)); }
+            }
+            try {
+                Files.createDirectories(Path.of("target"));
+                ImageIO.write(output, "png", Path.of("target/ui-smoke.png").toFile());
+            } catch (Exception exception) { throw new IllegalStateException(exception); }
+        });
+    }
+}

@@ -144,7 +144,8 @@ cancellation/completion, normalization, EUR precision and sleeping capacity.
 
 Automatic allocation within one selected area is implemented. Broader smart
 search, reassignment,
-plot removal, persistence, reset and domain GUI forms remain planned.
+plot removal, persistence and reset remain planned. Step 6 supplies desktop
+forms through the ui package without moving business rules into event handlers.
 
 
 ## Reporting (Step 5)

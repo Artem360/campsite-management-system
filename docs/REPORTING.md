@@ -88,8 +88,8 @@ for each booking. These simple loops suit the current coursework scale.
 Future physical plot removal must preserve historical campsite identity before
 removing all memberships; that removal API is not yet implemented.
 
-No sorting, report export or desktop report screens are included. Future JavaFX
-screens can navigate the hierarchy without recomputing business totals.
+No sorting or report export is included. Step 6 JavaFX screens navigate the
+hierarchy without recomputing business totals; see [Desktop UI](DESKTOP_UI.md).
 
 ## Validation
 

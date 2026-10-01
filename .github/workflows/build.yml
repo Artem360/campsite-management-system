@@ -20,4 +20,13 @@ jobs:
           java-version: '17'
           cache: maven
       - name: Compile and run unit tests
-        run: mvn --batch-mode --no-transfer-progress verify
+        run: xvfb-run --auto-servernum mvn --batch-mode --no-transfer-progress -Dprism.order=sw verify
+      - name: Upload desktop test image and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-test-results
+          path: |
+            target/ui-smoke.png
+            target/surefire-reports/
+          if-no-files-found: warn

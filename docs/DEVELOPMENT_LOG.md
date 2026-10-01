@@ -254,3 +254,36 @@ and ongoing stay overlapped on the same plot. The production registration rule
 correctly rejected it. Adjusted the historical departure to the ongoing arrival
 so the fixture uses adjacent valid stays, then re-ran the full suite. This fixture
 correction changes no production overlap policy.
+
+
+## 2026-10-01 — Step 6: desktop forms and navigation
+
+Replaced the startup list demonstration with four scrollable JavaFX tabs sharing
+one CampsiteSystem. Campsites supports creation of campsites/areas/plots, linking
+an existing physical plot to another zone and adding campsite/plot facilities.
+Guests supports automatic-ID creation, lookup, profile, status history and
+cancellation. New booking submits original preferences to model allocation and
+displays plot/ID/nightly EUR price/nights/full value. Reports provides all/one-site
+filters, a reference date, campsite/area/plot/booking drill-down, unique summaries
+and cancellation with refresh. Cancellation always uses the actual current date.
+
+Kept business validation/relationships in model/reporting. JavaFX combo/tree lists
+hold presentation references only. Text fields retain drafts on errors/navigation;
+selectors refresh dependents and preserve valid choices. Labeled controls,
+wrapped details and per-tab scrolling support smaller windows. Inline results
+appear near action buttons. Dates read their current editor text in ISO format,
+not stale committed values; parsers give clear integer/finite/decimal/date errors.
+Invalid report drafts are checked before cancellation changes a record.
+
+Wrote five parser tests and ten real-control integration tests before/during
+implementation. Total suite: 94 test methods. Local parser compilation passed
+through the Java 17 compiler module; Maven/JavaFX dependencies and desktop are
+unavailable locally. CI runs full Maven verify under Xvfb with software rendering
+and uploads test reports plus a synthetic-data UI image for review. No JUnit/UI
+success is claimed until execution evidence is available.
+
+Updated README, desktop guide/manual checklist, design, model, report guide,
+documentation index and plan. A new manual Windows/keyboard usability check is
+still required; prior list-demo checks do not validate this replacement UI.
+There is no persistence, smart search, editing or plot removal in this step.
+Session-only storage is disclosed in the window. Four planned steps (7–10) remain.

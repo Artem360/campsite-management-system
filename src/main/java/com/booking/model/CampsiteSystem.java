@@ -16,6 +16,32 @@ public class CampsiteSystem {
     public ListView<Guest> getGuests() { return new ListView<>(guests); }
     public ListView<Booking> getBookings() { return new ListView<>(bookings); }
 
+    /** Construct and register a campsite with the next system-local numeric ID. */
+    public Campsite createCampsite(String name, String address, int stars, String contactDetails) {
+        long maximum = 0;
+        ListCursor<Campsite> cursor = campsites.cursor();
+        while (cursor.hasNext()) {
+            long id = cursor.next().getId();
+            if (id > maximum) { maximum = id; }
+        }
+        Campsite campsite = new Campsite(nextId(maximum, "Campsite"), name, address, stars, contactDetails);
+        registerCampsite(campsite);
+        return campsite;
+    }
+
+    /** Construct and register a guest; failed validation never consumes an ID. */
+    public Guest createGuest(String name, LocalDate dateOfBirth, String contactDetails, String notes) {
+        long maximum = 0;
+        ListCursor<Guest> cursor = guests.cursor();
+        while (cursor.hasNext()) {
+            long id = cursor.next().getId();
+            if (id > maximum) { maximum = id; }
+        }
+        Guest guest = new Guest(nextId(maximum, "Guest"), name, dateOfBirth, contactDetails, notes);
+        registerGuest(guest);
+        return guest;
+    }
+
     public void registerCampsite(Campsite campsite) {
         ModelValidation.required(campsite, "Campsite");
         if (campsite.owner != null) { throw invalid("Campsite already belongs to a system."); }
@@ -142,7 +168,11 @@ public class CampsiteSystem {
             long id = cursor.next().getId();
             if (id > maximum) { maximum = id; }
         }
-        if (maximum == Long.MAX_VALUE) { throw invalid("No further booking IDs are available."); }
+        return nextId(maximum, "Booking");
+    }
+
+    private long nextId(long maximum, String entity) {
+        if (maximum == Long.MAX_VALUE) { throw invalid("No further " + entity + " IDs are available."); }
         return maximum + 1;
     }
 

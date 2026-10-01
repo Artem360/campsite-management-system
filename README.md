@@ -13,7 +13,8 @@ relationship lists and 18 domain tests. The GUI remains the Step 1 list demo;
 the demo now scrolls. Validated model registration, shared plots across zones,
 nightly EUR budgets, overlap checking, cancellation and automatic completion
 and first-match automatic allocation within a selected zone are implemented.
-Entity forms, smart search and persistence remain planned.
+Grouped pending report snapshots and guest lookup/history are also implemented.
+Entity forms, report screens, smart search and persistence remain planned.
 See [domain rules and API](docs/DOMAIN_MODEL.md).
 
 ## Requirements
@@ -51,6 +52,8 @@ Restart the terminal and VS Code after changing environment variables.
 | `src/test/java/com/booking/structures/` | JUnit tests for the linked list |
 | `src/main/java/com/booking/model/` | Domain records, registration and booking rules |
 | `src/test/java/com/booking/model/` | Domain validation and relationship tests |
+| `src/main/java/com/booking/reporting/` | Grouped reports, snapshots and guest history |
+| `src/test/java/com/booking/reporting/` | Reporting, unique totals and snapshot tests |
 | `docs/` | System design, development plan and progress history |
 | `.github/workflows/` | GitHub Actions build and test configuration |
 
@@ -92,8 +95,8 @@ module. A separate executable assertion harness passed checks of shared plots,
 consistent booking links, overlap rejection, nightly totals, cancellation,
 completion, normalization, EUR precision and capacity. Maven and JavaFX/JUnit dependencies are unavailable in this execution
 environment; GitHub Actions runs `mvn verify` for the published commit.
-The suite now defines 60 tests (16 structures, 18 domain, 13 registration,
-13 automatic allocation).
+The suite now defines 79 tests (16 structures, 18 domain, 13 registration,
+13 automatic allocation, 12 reporting and 7 automatic identifiers).
 Historical CI results above apply to their stated commits, not this new change.
 The previous user-confirmed desktop check predates the ScrollPane change.
 
@@ -116,3 +119,24 @@ Step 4 local validation: Java 17 model/structure compilation and a temporary
 executable allocation smoke harness passed. Full Maven/JUnit verification runs
 in GitHub Actions; local Maven/dependencies remain unavailable. The smoke harness
 is separate from the JUnit suite and does not substitute for it.
+
+
+## Reports and guest history (Step 5)
+
+Use BookingReports for pending stays grouped by campsite/area/plot and guest
+lookup/history by ID. Parent totals count shared bookings once. Counts distinguish
+registered guests from party places; EUR totals mean full booked stay values.
+Entries and statuses form a stable snapshot at one date. Read the
+[reporting API and examples](docs/REPORTING.md) before composing totals.
+This feature is separate from the current JavaFX list demo; report screens
+remain part of Step 6. Local Java 17 compilation and an executable reporting
+smoke harness passed; the new full Maven/JUnit check runs in GitHub Actions.
+
+
+## Automatic entity IDs (Step 3 completion)
+
+`CampsiteSystem.createCampsite` and `createGuest` generate a numeric ID and
+register the validated record. Each entity type has a separate system-local
+sequence above its highest registered ID, including manually supplied IDs.
+Failed creation consumes no ID; exhausted long IDs fail without overflow.
+Explicit registration and caller-selected area/plot labels remain supported.

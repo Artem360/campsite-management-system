@@ -42,13 +42,17 @@ Shared zones never provide extra availability: the physical plot has one list.
 Cancelled and completed bookings remain in guest and plot history; cancellation
 alone releases booked dates. Explicit registration accepts caller IDs with duplicate checks. Automatic
 creation generates booking IDs above the highest registered ID, including history;
-campsite and guest IDs are still supplied by callers.
+createCampsite and createGuest generate their own system-local numeric IDs
+above each entity list's highest registered ID. Failed validation consumes no ID;
+Long.MAX_VALUE exhaustion is rejected. Explicit registration is still available
+for supplied IDs. Area and plot string labels remain caller-selected.
 
 ## Structure and constraints
 
 - `structures`: Node, CustomLinkedList, ListCursor and read-only ListView.
 - `model`: entities, validation, registration and cancellation (implemented).
-- Future search/report/reassignment services can use these model operations.
+- `reporting`: grouped report snapshots, summaries and guest history (implemented).
+- Future search/reassignment services can use the model operations.
 - Persistence and domain JavaFX forms are planned.
 
 No standard collections, maps, streams or regular arrays store application data.
@@ -57,7 +61,7 @@ screen; the main argument array is the standard launcher signature.
 Cursors support sequential traversal. Operations are single-threaded; do not
 mutate a list during traversal. No framework or database is required.
 
-## Implemented allocation and planned reporting/search
+## Implemented allocation/reporting and planned search
 
 First-match allocation inspects a selected area and uses central registration.
 It shares preference and overlap helpers with explicitly registered bookings.
@@ -70,11 +74,15 @@ Smart search will filter campsite stars/facilities and plot requirements,
 then rank preferred facilities, price and traversal order using a documented
 stable tie rule. Flexible dates remain a future design choice.
 
-Reports will group by campsite, zone and plot and offer guest history/drill-down.
-A physical plot can appear under multiple zones: grouped views must explain
-repeated references and count unique physical plots/bookings in aggregate totals.
-The central booking registry provides one entry per booking for system totals.
-Pending reports query status using one consistent date.
+BookingReports groups pending bookings by campsite, zone and physical plot and
+provides guest lookup/history by ID across campsites. Empty groups stay visible.
+A shared physical plot appears under each zone, while each parent summary counts
+booking IDs only once. Unique registered guest counts are distinct from requested
+party places. Exact EUR totals represent full booked stay values, not revenue.
+Cancelled values remain separate in history. Reports copy status and scalar
+entry values at one consistent date; later mutation requires a fresh report.
+See [Reporting](REPORTING.md) for APIs and snapshot/summary semantics.
+Desktop drill-down screens are still planned.
 
 ## Planned removal, persistence and reset
 

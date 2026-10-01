@@ -72,7 +72,7 @@ are accepted and cancelled history does not block dates. Failure creates no
 booking and consumes no identifier. The first suitable plot wins even if a later
 plot is cheaper. Search stays within the selected area.
 
-Smart search will filter campsite stars/facilities and plot requirements,
+Smart search now filters campsite stars/facilities and plot requirements,
 then rank preferred facilities, price and traversal order using a documented
 stable tie rule. Flexible dates remain a future design choice.
 
@@ -110,3 +110,18 @@ is implemented yet.
 The unrelated vaccination sentence and obfuscation instructions in the brief
 are not treated as campsite features. Keep coursework code readable and confirm
 any actual assessment ambiguity with the lecturer.
+
+
+## Implemented Step 7 smart search
+
+SmartSearchRequest is immutable and copies its four facility lists into custom
+linked storage. CampsiteSystem reuses its base plot/availability rules, filters
+minimum stars and distinct required facility levels, deduplicates physical plot
+visits, then ranks by preferred matches, price and stable insertion order.
+SmartSearchResult is an unreserved quote with an explanation. Creating a booking
+from it revalidates exactly that plot and preserves the original search request
+on Booking for future reassignment. The fifth JavaFX tab invalidates previews
+on criteria edits/tab refresh and shows errors without partial writes.
+See SMART_SEARCH.md for the implemented API and edge cases. Removal/reassignment,
+persistence/reset and integration remain planned. User-reported Step 6 manual
+GUI success was recorded on 2026-10-01; new Step 7 manual testing is outstanding.

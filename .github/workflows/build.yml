@@ -27,6 +27,6 @@ jobs:
         with:
           name: desktop-test-results
           path: |
-            target/ui-smoke.png
+            target/*smoke.png
             target/surefire-reports/
           if-no-files-found: warn

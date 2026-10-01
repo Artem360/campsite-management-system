@@ -161,6 +161,95 @@ public class CampsiteSystem {
         throw invalid("No available plot in the selected area meets all booking requirements.");
     }
 
+    public SmartSearchResult findBestPlot(SmartSearchRequest request) {
+        return findBestPlot(request, LocalDate.now());
+    }
+
+    /** Read-only search across all sites, considering each physical plot once. */
+    public SmartSearchResult findBestPlot(SmartSearchRequest request, LocalDate today) {
+        requireSearchDates(request, today);
+        SmartSearchResult best = null;
+        CustomLinkedList<Plot> visited = new CustomLinkedList<>();
+        ListCursor<Campsite> sites = campsites.cursor();
+        while (sites.hasNext()) {
+            Campsite site = sites.next();
+            if (!matchesSite(site, request)) { continue; }
+            ListCursor<CampingArea> areas = site.getAreas().cursor();
+            while (areas.hasNext()) {
+                CampingArea area = areas.next(); ListCursor<Plot> plots = area.getPlots().cursor();
+                while (plots.hasNext()) {
+                    Plot plot = plots.next();
+                    if (visited.contains(plot)) { continue; }
+                    visited.add(plot);
+                    if (!matchesSearchPlot(plot, request)
+                            || !isAvailable(plot, request.getArrival(), request.getDeparture(), today)) { continue; }
+                    int score = facilityMatches(site.getFacilities(), request.getPreferredCampsiteFacilities())
+                            + facilityMatches(plot.getFacilities(), request.getPreferredPlotFacilities());
+                    if (best == null || score > best.getPreferenceScore()
+                            || (score == best.getPreferenceScore() && plot.getNightlyPrice().compareTo(best.getNightlyPrice()) < 0)) {
+                        String matched = matchedNames("campsite", site.getFacilities(), request.getPreferredCampsiteFacilities())
+                                + matchedNames("plot", plot.getFacilities(), request.getPreferredPlotFacilities());
+                        best = new SmartSearchResult(this, request, site, area, plot, score, matched.isEmpty() ? "none" : matched);
+                    }
+                }
+            }
+        }
+        if (best == null) { throw invalid("No available plot across the campsites meets all search requirements."); }
+        return best;
+    }
+
+    public Booking createBooking(Guest guest, SmartSearchResult result) {
+        return createBooking(guest, result, LocalDate.now());
+    }
+
+    /** Reserve exactly the reviewed plot; never silently substitute a stale preview. */
+    public Booking createBooking(Guest guest, SmartSearchResult result, LocalDate today) {
+        ModelValidation.required(guest, "Guest"); ModelValidation.required(result, "Search result");
+        if (guest.owner != this || result.owner != this) { throw invalid("Guest and search result must belong to this system."); }
+        SmartSearchRequest request = result.getRequest(); requireSearchDates(request, today);
+        if (result.getCampsite().owner != this || result.getArea().owner != result.getCampsite()
+                || !result.getArea().getPlots().contains(result.getPlot())
+                || !matchesSite(result.getCampsite(), request) || !matchesSearchPlot(result.getPlot(), request)
+                || result.getNightlyPrice().compareTo(result.getPlot().getNightlyPrice()) != 0) {
+            throw invalid("Search result is no longer valid. Search again.");
+        }
+        Booking booking = new Booking(nextBookingId(), guest, result.getPlot(), request.getArrival(),
+                request.getDeparture(), request.getPreferences(), result.getNightlyPrice(), request);
+        registerBooking(booking, today);
+        return booking;
+    }
+
+    private void requireSearchDates(SmartSearchRequest request, LocalDate today) {
+        ModelValidation.required(request, "Search request"); ModelValidation.required(today, "Today");
+        if (!request.getDeparture().isAfter(today)) { throw invalid("Requested stay has already ended."); }
+    }
+    private boolean matchesSite(Campsite site, SmartSearchRequest request) {
+        return site.getStars() >= request.getMinimumStars()
+                && facilityMatches(site.getFacilities(), request.getRequiredCampsiteFacilities()) == request.getRequiredCampsiteFacilities().size();
+    }
+    private boolean matchesSearchPlot(Plot plot, SmartSearchRequest request) {
+        return matches(plot, request.getPreferences(), plot.getNightlyPrice())
+                && facilityMatches(plot.getFacilities(), request.getRequiredPlotFacilities()) == request.getRequiredPlotFacilities().size();
+    }
+    private boolean hasFacility(ListView<Facility> facilities, String name) {
+        ListCursor<Facility> cursor = facilities.cursor();
+        while (cursor.hasNext()) { if (cursor.next().getName().equalsIgnoreCase(name)) { return true; } }
+        return false;
+    }
+    private int facilityMatches(ListView<Facility> facilities, ListView<String> requested) {
+        int count = 0; ListCursor<String> cursor = requested.cursor();
+        while (cursor.hasNext()) { if (hasFacility(facilities, cursor.next())) { count++; } }
+        return count;
+    }
+    private String matchedNames(String level, ListView<Facility> facilities, ListView<String> requested) {
+        StringBuilder names = new StringBuilder(); ListCursor<String> cursor = requested.cursor();
+        while (cursor.hasNext()) {
+            String name = cursor.next();
+            if (hasFacility(facilities, name)) { names.append(level).append(": ").append(name).append("; "); }
+        }
+        return names.toString();
+    }
+
     private long nextBookingId() {
         long maximum = 0;
         ListCursor<Booking> cursor = bookings.cursor();

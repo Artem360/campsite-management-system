@@ -2,7 +2,7 @@
 
 Run `mvn javafx:run` from the project directory. The application starts with an
 empty CampsiteSystem; no sample records or private guest data are included.
-Four tabs share that model. All data is held in memory and is lost when the
+Five tabs share that model. All data is held in memory and is lost when the
 application exits. Save/load is a future step, stated in the window itself.
 
 ## Campsites
@@ -112,10 +112,16 @@ Ten JavaFX integration tests drive real controls on the FX thread and assert
 model outcomes, including all principal creation/link/facility/booking/report/
 cancellation flows, invalid dates, failed registration and small-window rendering.
 Five parser tests cover overflow, nonfinite input, decimal precision and ISO dates.
-The whole suite has 94 tests. CI runs Maven verify through Xvfb with software
+The Step 6 suite had 94 tests; Step 7 adds 17, bringing the suite to 111 tests. CI runs Maven verify through Xvfb with software
 rendering and uploads test reports plus a synthetic-data UI image as an artifact.
 
 Local execution has Java 17 but no Maven/JavaFX dependencies or usable desktop,
 so real-control tests and screenshot generation run in CI. A CI screenshot and
-control tests do not replace a manual Windows usability/keyboard check. That
-manual check remains outstanding for this new interface.
+control tests do not replace a manual Windows usability/keyboard check. The user reported the Step 6 interface working after manual testing on
+2026-10-01 (commit 9995525). Specific keyboard checks were not separately reported.
+The new Smart search tab still needs manual testing.
+
+## Smart search
+
+The fifth tab previews the best matching plot across campsites, then books the
+reviewed result after revalidation. See [criteria, ranking and manual checks](SMART_SEARCH.md).

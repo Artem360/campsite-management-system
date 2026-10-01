@@ -12,7 +12,7 @@ shared physical plots, conflicts, cancellation and automatic completion.
 Grouped reports and guest history use unique totals and stable snapshots.
 The JavaFX desktop now has Campsites, Guests, New booking and Reports tabs,
 with creation forms, facility/zone linking, cancellation and tree drill-down.
-Smart search, physical plot removal/reassignment, persistence/reset and final
+Smart search across campsites is implemented with mandatory filters, preferred-facility ranking, exact EUR quotes and booking revalidation. Physical plot removal/reassignment, persistence/reset and final
 integration remain planned. See the [desktop guide](docs/DESKTOP_UI.md).
 
 ## Requirements
@@ -95,14 +95,14 @@ module. A separate executable assertion harness passed checks of shared plots,
 consistent booking links, overlap rejection, nightly totals, cancellation,
 completion, normalization, EUR precision and capacity. Maven and JavaFX/JUnit dependencies are unavailable in this execution
 environment; GitHub Actions runs `mvn verify` for the published commit.
-The suite now defines 94 tests: 79 existing model/structure/report tests,
-5 form-parser tests and 10 real JavaFX workflow tests.
+The suite now defines 111 tests: 79 existing model/structure/report tests,
+14 smart-search model tests, 5 form-parser tests and 13 real JavaFX workflow tests.
 Historical CI results above apply to their stated commits, not this new change.
 The previous user-confirmed desktop check predates the ScrollPane change.
 
 For this new interface, follow the [desktop manual checklist](docs/DESKTOP_UI.md).
 CI runs real JavaFX controls in a virtual display and produces a synthetic-data
-review image. A manual Windows check of the replacement interface is outstanding.
+review image. The user confirmed the Step 6 manual GUI test on 2026-10-01. The new Smart search tab still needs manual testing.
 
 ## Automatic allocation (Step 4)
 
@@ -147,4 +147,15 @@ allocation, tree details, cancellation, guest history and small-window rendering
 The desktop-test-results artifact includes a synthetic-data screenshot and JUnit
 reports. Local Java 17 can compile non-JavaFX code; Maven/JavaFX dependencies
 remain unavailable locally. See [desktop workflows](docs/DESKTOP_UI.md) for limits
-and the outstanding manual Windows check. Data is currently session-only.
+and manual testing guidance. Data is currently session-only.
+
+
+## Smart search (Step 7)
+
+The Smart search tab filters all campsites by dates, plot preferences, minimum
+stars and separate required campsite/plot facilities. Preferred facility matches
+rank first, lower stay price second, and insertion order breaks remaining ties.
+Preview shows the explanation and EUR quote without reserving anything. Book
+this plot checks availability again and retains the original immutable criteria.
+Read [smart search rules and manual checks](docs/SMART_SEARCH.md). Three planned
+steps remain: removal/reassignment, persistence/reset and final integration.

@@ -14,6 +14,7 @@ public class Booking {
     private final LocalDate departure;
     private final BookingPreferences preferences;
     private final BigDecimal agreedNightlyPrice;
+    private final SmartSearchRequest searchRequest;
 
     public Booking(
             long id,
@@ -23,6 +24,12 @@ public class Booking {
             LocalDate departure,
             BookingPreferences preferences,
             BigDecimal agreedNightlyPrice) {
+        this(id, guest, plot, arrival, departure, preferences, agreedNightlyPrice, null);
+    }
+
+    Booking(long id, Guest guest, Plot plot, LocalDate arrival, LocalDate departure,
+            BookingPreferences preferences, BigDecimal agreedNightlyPrice, SmartSearchRequest searchRequest) {
+        this.searchRequest = searchRequest;
         ModelValidation.positive(id, "Booking ID");
         ModelValidation.required(guest, "Guest");
         ModelValidation.required(plot, "Plot");
@@ -40,6 +47,9 @@ public class Booking {
         this.preferences = preferences;
         this.agreedNightlyPrice = ModelValidation.money(agreedNightlyPrice, "Agreed nightly price");
     }
+
+    /** Null for area-only bookings; otherwise preserves the original search constraints. */
+    public SmartSearchRequest getSearchRequest() { return searchRequest; }
 
     public long getId() {
         return id;

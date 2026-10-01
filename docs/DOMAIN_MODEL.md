@@ -25,7 +25,9 @@ String IDs compare case-insensitively after edge normalization: `P1` and `p1`
 are the same ID. Numeric campsite, guest and booking IDs are unique per system.
 Explicit registration still accepts caller-supplied IDs. Automatic booking
 creation generates an ID greater than every registered booking ID, including
-cancelled/completed history. Campsite and guest IDs are still caller-supplied.
+cancelled/completed history. CampsiteSystem.createCampsite and createGuest also generate IDs from their own
+registered lists, then validate/register the new object. Explicit registration
+remains available for supplied IDs.
 
 Ownership fields and relationship mutation methods are package-private.
 Getters return a live `ListView` with size, get, contains and cursor operations,
@@ -141,5 +143,32 @@ identifiers/ownership, preference rejection, overlaps/adjacency, nightly budgets
 cancellation/completion, normalization, EUR precision and sleeping capacity.
 
 Automatic allocation within one selected area is implemented. Broader smart
-search, campsite/guest ID generation, grouped reports, reassignment,
+search, reassignment,
 plot removal, persistence, reset and domain GUI forms remain planned.
+
+
+## Reporting (Step 5)
+
+BookingReports provides grouped pending report snapshots and guest lookup/history
+across campsites. Shared plot entries appear in each zone, while supplied parent
+summaries deduplicate booking IDs. Status and scalar entry values are copied at
+one report date. See [Reporting](REPORTING.md) for APIs, counts, EUR value meaning
+and remaining desktop integration work. Reports add 12 tests to the existing 60.
+
+
+## Automatic campsite and guest creation (Step 3 completion)
+
+```java
+Campsite campsite = system.createCampsite("Lake View", "Sample address", 3, "Sample contact");
+Guest guest = system.createGuest("Sample Guest", java.time.LocalDate.of(2000, 1, 1),
+        "Sample contact", "");
+```
+
+Each entity type has its own system-local ID sequence, starting at 1 and choosing
+one more than the largest currently registered ID. Imported/manually supplied
+IDs are included, regardless of registration order. There are no counters to
+synchronise. Validation failure leaves lists unchanged and consumes no ID.
+Long.MAX_VALUE exhaustion fails rather than wrapping. String area/plot IDs
+remain caller-selected labels subject to their existing uniqueness rules.
+Creation and duplicate checks use sequential custom cursors; no standard maps
+or collections store records. Seven additional tests cover automatic IDs.

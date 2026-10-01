@@ -184,3 +184,66 @@ Documentation: updated README, model API example, system design and plan.
 Step 4 is complete in the model. Grouped reports are the next functional stage;
 GUI forms, smart search, reassignment and persistence remain planned. The GUI
 was not changed in this step and has not received a new manual desktop check.
+
+
+## 2026-10-01 — Step 5: grouped reports and guest history
+
+Problem: the model could allocate and cancel stays but had no grouped reporting
+API or guest lookup/history snapshot. Multiple zone memberships could inflate
+booking counts and monetary totals if child totals were simply added.
+
+Changes:
+- Added BookingReports with system-wide or single-campsite pending hierarchy,
+  guest lookup by positive ID and cross-campsite history separated by status.
+- Added read-only campsite/area/plot groups, stable booking entry values and
+  summaries. Capture one reference date per report; default overloads use today.
+- Preserve empty groups and insertion order. Repeat a shared plot under each
+  zone but deduplicate each parent's bookings and registered guests by numeric
+  IDs using custom linked lists. Distinct campsites may reuse plot labels.
+- Label requested party places separately from unique registered guest counts.
+  EUR totals represent full stored stay values; cancelled values are separate,
+  not recognised revenue, fees, refunds or payments.
+- Copy entry values/status so later cancellation or registration does not change
+  an existing report. Report generation never mutates model relationships.
+- Document APIs and snapshot/summary semantics in REPORTING.md and update the
+  README, documentation index, domain model, system design and plan.
+
+Validation: wrote 12 JUnit tests before implementation; the suite now has 72
+methods. Java 17 compiler-module compilation and a temporary executable smoke
+harness passed shared-zone deduplication, exact totals, status filtering,
+snapshot stability, completion and invalid-ID/date checks. git diff --check
+passed. Local Maven/dependencies are unavailable; candidate GitHub Actions
+will run mvn verify before promotion to main. No new local JUnit or GUI success
+is claimed before execution evidence.
+
+Limitations: single-threaded in-memory snapshots; quadratic worst-case summary
+ID lookups suit current coursework scale. History campsite lookup uses current
+plot memberships; future removal must preserve historical site identity.
+No report screens/export/sorting, smart search, reassignment or persistence yet.
+Step 5's model/reporting scope is complete; Step 6 adds desktop forms/navigation.
+Campsite and guest ID generation remains the small unfinished Step 3 task.
+
+
+## 2026-10-01 — Step 3 completion: automatic campsite and guest IDs
+
+Following the user's instruction to finish Step 3 alongside reporting, added
+createCampsite and createGuest as one-operation construction/registration APIs.
+Each scans its registered custom list for the largest numeric ID, generates the
+next ID, validates the constructor fields and uses the existing registration
+checks. Manual IDs are supported without counter synchronisation or collisions.
+Sequences are independent per entity type and system. Invalid creation changes
+nothing and consumes no ID; Long.MAX_VALUE exhaustion throws without overflow.
+The existing booking ID generator shares the same overflow guard. Area/plot
+string labels are still supplied by callers and validated in their proper scope.
+
+Seven JUnit methods were written before implementation, covering sequential
+creation/registration, manual out-of-order IDs, failed construction, exhaustion,
+independent sequences and manual reuse rejection. Total suite: 79 test methods.
+Java 17 model/structure/report compilation, the reporting smoke harness and a
+separate identifier smoke harness passed. Full Maven/JUnit verification remains
+assigned to GitHub Actions before this combined candidate reaches main.
+
+Updated current documentation/plan to mark Step 3 complete in the model.
+Earlier log entries describe their historical scope; this entry supersedes the
+prior statement that campsite/guest ID generation remained unfinished. Steps 3
+and 5 are complete; five planned stages (6–10) remain. Desktop forms are next.

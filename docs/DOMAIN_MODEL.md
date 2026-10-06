@@ -142,9 +142,9 @@ cover constructors, shared links, failed registration without partial writes,
 identifiers/ownership, preference rejection, overlaps/adjacency, nightly budgets,
 cancellation/completion, normalization, EUR precision and sleeping capacity.
 
-Automatic allocation within one selected area is implemented. Broader smart
-search, reassignment,
-plot removal, persistence and reset remain planned. Step 6 supplies desktop
+Automatic area allocation and cross-campsite smart search are implemented.
+Step 8 adds plot removal/reassignment; persistence and reset remain planned.
+Step 6 supplies desktop
 forms through the ui package without moving business rules into event handlers.
 
 
@@ -183,3 +183,14 @@ and reserves exactly the reviewed plot. Explicit-date overloads support tests.
 Booking.getSearchRequest() retains immutable original star/facility/date criteria
 for search-created bookings; it returns null for existing area-only bookings.
 See [smart search](SMART_SEARCH.md) for ranking, normalization and guarantees.
+
+
+## Plot removal (Step 8)
+
+CampsiteSystem.planPlotRemoval(Plot) previews all pending moves within the same
+site. removePlot(PlotRemovalPlan) revalidates and applies exactly those moves;
+removePlot(Plot) plans and applies directly. All have explicit-date overloads.
+Booking.getPlot() may change only through this operation. Completed/cancelled
+bookings retain their archived plot; Plot.getCampsite() remains available after
+retirement. Plot.isRetired() and CampsiteSystem.getRetiredPlots() expose read-only
+archive state. Retired objects and IDs cannot be reused. See PLOT_REMOVAL.md.

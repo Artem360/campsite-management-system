@@ -12,7 +12,7 @@ business rule, update documentation and use a detailed English commit body.
 | 5 | Cancellation, grouped reports and guest history | Cancellation frees availability; reports show correct groups and totals | Complete in model/reporting: cancellation, unique grouped totals and guest history; report screens implemented in Step 6 |
 | 6 | Real JavaFX forms, navigation and validation messages | Main user flows work through the interface | Complete; CI checks passed; user reported manual GUI test passed on 2026-10-01 |
 | 7 | Smart search across campsites | Required constraints respected; best matching result explained | Implemented; CI passed 111 tests; new search UI manual check outstanding |
-| 8 | Safe plot removal and reassignment | Assignments remain valid; failure cannot lose bookings | Planned |
+| 8 | Safe plot removal and reassignment | Assignments remain valid; failure cannot lose bookings | Implemented; CI passed 129 tests; manual removal check outstanding |
 | 9 | Save/load and confirmed reset | Restart preserves all relationships; invalid files leave current data intact | Planned |
 | 10 | Integration checks, documentation review and demonstration preparation | Explain all code and demonstrate every marking criterion | Planned |
 

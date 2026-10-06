@@ -102,7 +102,7 @@ public final class BookingReports {
         ListCursor<Booking> cursor = guest.getBookingHistory().cursor();
         while (cursor.hasNext()) {
             Booking booking = cursor.next();
-            BookingReportEntry entry = new BookingReportEntry(booking, campsiteFor(booking.getPlot()).getId(), asOf);
+            BookingReportEntry entry = new BookingReportEntry(booking, booking.getPlot().getCampsite().getId(), asOf);
             switch (entry.getStatus()) {
                 case PENDING -> pending.add(entry);
                 case COMPLETED -> completed.add(entry);
@@ -110,18 +110,6 @@ public final class BookingReports {
             }
         }
         return new GuestBookingHistory(guest, asOf, pending, completed, cancelled);
-    }
-
-    private Campsite campsiteFor(Plot plot) {
-        ListCursor<Campsite> campsites = system.getCampsites().cursor();
-        while (campsites.hasNext()) {
-            Campsite campsite = campsites.next();
-            ListCursor<CampingArea> areas = campsite.getAreas().cursor();
-            while (areas.hasNext()) {
-                if (areas.next().getPlots().contains(plot)) { return campsite; }
-            }
-        }
-        throw new IllegalStateException("Booking plot has no registered campsite.");
     }
 
     private void append(CustomLinkedList<BookingReportEntry> source,

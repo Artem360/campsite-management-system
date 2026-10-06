@@ -12,7 +12,7 @@ shared physical plots, conflicts, cancellation and automatic completion.
 Grouped reports and guest history use unique totals and stable snapshots.
 The JavaFX desktop now has Campsites, Guests, New booking and Reports tabs,
 with creation forms, facility/zone linking, cancellation and tree drill-down.
-Smart search across campsites is implemented with mandatory filters, preferred-facility ranking, exact EUR quotes and booking revalidation. Physical plot removal/reassignment, persistence/reset and final
+Smart search across campsites is implemented with mandatory filters, preferred-facility ranking, exact EUR quotes and booking revalidation. Reviewed physical plot removal/reassignment is also implemented. Persistence/reset and final
 integration remain planned. See the [desktop guide](docs/DESKTOP_UI.md).
 
 ## Requirements
@@ -95,8 +95,8 @@ module. A separate executable assertion harness passed checks of shared plots,
 consistent booking links, overlap rejection, nightly totals, cancellation,
 completion, normalization, EUR precision and capacity. Maven and JavaFX/JUnit dependencies are unavailable in this execution
 environment; GitHub Actions runs `mvn verify` for the published commit.
-The suite now defines 111 tests: 79 existing model/structure/report tests,
-14 smart-search model tests, 5 form-parser tests and 13 real JavaFX workflow tests.
+The suite now defines 129 tests: 79 existing model/structure/report tests,
+14 search model tests, 15 removal model tests, 5 parser tests and 16 real JavaFX tests.
 Historical CI results above apply to their stated commits, not this new change.
 The previous user-confirmed desktop check predates the ScrollPane change.
 
@@ -157,8 +157,20 @@ stars and separate required campsite/plot facilities. Preferred facility matches
 rank first, lower stay price second, and insertion order breaks remaining ties.
 Preview shows the explanation and EUR quote without reserving anything. Book
 this plot checks availability again and retains the original immutable criteria.
-Read [smart search rules and manual checks](docs/SMART_SEARCH.md). Three planned
-steps remain: removal/reassignment, persistence/reset and final integration.
+Read [smart search rules and manual checks](docs/SMART_SEARCH.md). Step 8 also implements removal/reassignment. Two planned
+steps remain: persistence/reset and final integration.
 
 Step 7 executed validation: [CI run 36849952897](https://github.com/Artem360/campsite-management-system/actions/runs/36849952897) passed full Maven verify with 111 tests, zero failures/errors/skips.
 The generated search image was reviewed; new Windows manual testing remains outstanding.
+
+
+## Safe physical plot removal (Step 8)
+
+Review a plan in Campsites, then confirm to remove the selected plot from ALL
+its areas. Every unfinished stay must have a suitable available replacement
+within the same campsite. Failure changes no data. Booking IDs, requirements,
+dates and agreed prices remain unchanged; archived history and retired IDs are
+preserved. See [rules, API and manual checks](docs/PLOT_REMOVAL.md).
+
+Step 8 executed validation: [CI run 37454402554](https://github.com/Artem360/campsite-management-system/actions/runs/37454402554) passed Maven verify with 129 tests, zero failures/errors/skips.
+The removal review screenshot was inspected. New Windows manual testing remains outstanding.

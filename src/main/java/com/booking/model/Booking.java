@@ -9,7 +9,7 @@ public class Booking {
     private boolean cancelled;
     private final long id;
     private final Guest guest;
-    private final Plot plot;
+    private Plot plot;
     private final LocalDate arrival;
     private final LocalDate departure;
     private final BookingPreferences preferences;
@@ -58,6 +58,8 @@ public class Booking {
     public Guest getGuest() {
         return guest;
     }
+
+    void reassign(Plot replacement) { plot = replacement; }
 
     public Plot getPlot() {
         return plot;

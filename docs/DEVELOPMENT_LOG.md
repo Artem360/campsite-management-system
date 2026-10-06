@@ -374,3 +374,50 @@ digest: sha256:5e9e2929844d8467f4ca803bcda35ab938f197d93f05197226c4747e827b0163.
 Only documentation was changed afterward to record this evidence; production
 and test sources remain identical to this successful run. New removal Windows
 manual testing remains outstanding.
+
+
+## 2026-10-06 — Step 9: local snapshots, validated load and confirmed reset
+
+Implemented versioned binary value records with SHA-256 integrity checking,
+bounded counts/file size and custom linked identity pools. Preserve ordered
+site/area memberships, facilities, guest fields, central/guest/plot booking
+relationships/order, retired history, cancellation flags, original search
+criteria, agreed quotes and IDs. Pending/completed status remains date-derived.
+Package-private restoration accepts history while sharing registration checks;
+public registration still rejects ended/cancelled/retired bookings.
+
+Save writes and forces a sibling temporary file, validates it via full load, then
+publishes. New files refuse overwrite; explicit replacement requires atomic move
+support. Expected failures retain the old file and clean temporary output. Load
+builds an isolated system and only then replaces BookingSession's current model.
+Confirmed reset starts an empty system and leaves save files intact.
+
+Added Data tab with path input/native choosers, independent overwrite/session
+replacement confirmations, inline errors and no-autosave guidance. Successful
+load/reset rebuilds every pane against the new model, clearing drafts, selected
+records and stale search/removal previews. Snapshot/temp patterns are Git-ignored.
+
+Wrote initial snapshot/session tests before implementation, then added integrity
+and graph-malformation coverage plus four JavaFX tests. Total: 148 test methods,
+including fifteen snapshot/session tests and twenty real-control UI tests.
+Local Java 17 model/structure/report compilation, whitespace checks and an
+executable smoke check passed shared identity, exact quote, reset and reload.
+Maven/JavaFX dependencies are unavailable locally; full verify and synthetic
+Data-tab rendering run in GitHub Actions before main promotion. Execution results
+will be recorded from that run. Updated all current guides and added PERSISTENCE.md.
+No automatic save/load, cloud sync, merge, encryption or backup history is claimed.
+New Steps 7–9 manual Windows checks remain outstanding. Only final integration,
+documentation review and demo preparation (Step 10) remains planned.
+
+### Executed Step 9 validation
+
+GitHub Actions [run 37457418682](https://github.com/Artem360/campsite-management-system/actions/runs/37457418682)
+verified source candidate d9ee026: BUILD SUCCESS, 148 tests, zero failures,
+errors or skips, including 15 snapshot/session and 20 real JavaFX tests. The
+agent inspected data-smoke.png: path controls, both confirmation choices,
+save/load/reset actions, wrapped guidance and successful reset state were readable.
+Artifact 11409915832 also contains the earlier workflow images and JUnit reports;
+digest sha256:a570100c09613beab680367fdf9995c790639aedbaddd1c411ffaa8178f32180.
+Only documentation changed afterward to record execution evidence; production
+and test sources remain identical to that successful run. New manual Windows
+checks, including native file choosers/filesystem overwrite, remain outstanding.

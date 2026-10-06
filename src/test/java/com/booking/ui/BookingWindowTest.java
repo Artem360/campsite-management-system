@@ -10,6 +10,7 @@ import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.junit.jupiter.api.io.TempDir;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Real JavaFX controls under Xvfb in CI; model assertions verify form outcomes. */
 class BookingWindowTest {
+    @TempDir Path temporaryFolder;
     private CampsiteSystem system;
     private BookingWindow window;
     private Stage stage;
@@ -279,6 +281,61 @@ class BookingWindowTest {
             click("confirmPlotRemoval"); assertFalse(source.isRetired()); assertSame(source, system.getBookings().get(0).getPlot());
             assertTrue(text("campsiteMessage").contains("no longer valid"));
             assertTrue(((Button) window.lookup("#confirmPlotRemoval")).isDisabled());
+        });
+    }
+
+    @Test void dataUiSavesResetsLoadsAndRebindsFormsToRestoredModel() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(2); click("createBooking"); screen(5);
+            Path file = temporaryFolder.resolve("ui.cbs"); fill("snapshotPath", file.toString()); click("saveSnapshot");
+            assertTrue(Files.exists(file)); assertTrue(text("dataMessage").contains("Saved"));
+            click("resetSession"); assertSame(system, window.getSystem()); assertTrue(text("dataMessage").contains("Confirm"));
+            ((CheckBox) window.lookup("#confirmSessionReplace")).setSelected(true); click("resetSession");
+            window.applyCss(); window.layout(); assertTrue(window.getSystem().getCampsites().isEmpty());
+            assertTrue(Files.exists(file));
+            ((CheckBox) window.lookup("#confirmSessionReplace")).setSelected(true); click("loadSnapshot");
+            window.applyCss(); window.layout(); assertEquals(1, window.getSystem().getBookings().size());
+            assertNotSame(system, window.getSystem()); assertTrue(text("dataMessage").contains("Loaded"));
+            screen(3); assertTrue(text("reportSummary").contains("Bookings: 1"));
+            screen(0); fill("campsiteName", "After load"); fill("campsiteAddress", "Address"); fill("campsiteContact", "Contact"); click("createCampsite");
+            assertEquals(2, window.getSystem().getCampsites().size()); assertEquals(1, system.getCampsites().size());
+        });
+    }
+    @Test void dataUiRequiresLoadConfirmationAndKeepsSessionOnInvalidFile() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(5); Path bad = temporaryFolder.resolve("bad.cbs");
+            try { Files.writeString(bad, "invalid file"); } catch (Exception exception) { throw new IllegalStateException(exception); }
+            fill("snapshotPath", bad.toString()); click("loadSnapshot");
+            assertTrue(text("dataMessage").contains("Confirm")); assertSame(system, window.getSystem());
+            ((CheckBox) window.lookup("#confirmSessionReplace")).setSelected(true); click("loadSnapshot");
+            assertTrue(text("dataMessage").contains("Current session data was kept")); assertSame(system, window.getSystem());
+            assertFalse(((CheckBox) window.lookup("#confirmSessionReplace")).isSelected());
+        });
+    }
+    @Test void dataUiRequiresOverwriteAndRetainsFileOnRejectedSave() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(5); Path file = temporaryFolder.resolve("existing.cbs");
+            try { Files.writeString(file, "original"); } catch (Exception exception) { throw new IllegalStateException(exception); }
+            fill("snapshotPath", file.toString()); click("saveSnapshot"); assertTrue(text("dataMessage").contains("Confirm overwrite"));
+            try { assertEquals("original", Files.readString(file)); } catch (Exception exception) { throw new IllegalStateException(exception); }
+            ((CheckBox) window.lookup("#allowSnapshotOverwrite")).setSelected(true); click("saveSnapshot");
+            assertTrue(text("dataMessage").contains("Saved")); assertFalse(((CheckBox) window.lookup("#allowSnapshotOverwrite")).isSelected());
+        });
+    }
+    @Test void resetClearsSearchPreviewsAndProducesDataTabReviewImage() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(4); click("findBestPlot"); assertFalse(((Button) window.lookup("#bookSearchResult")).isDisabled());
+            screen(5); ((CheckBox) window.lookup("#confirmSessionReplace")).setSelected(true); click("resetSession");
+            window.applyCss(); window.layout();
+            var image = window.snapshot(null, null);
+            BufferedImage output = new BufferedImage((int) image.getWidth(), (int) image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < output.getHeight(); y++) {
+                for (int x = 0; x < output.getWidth(); x++) { output.setRGB(x, y, image.getPixelReader().getArgb(x, y)); }
+            }
+            try { ImageIO.write(output, "png", Path.of("target/data-smoke.png").toFile()); }
+            catch (Exception exception) { throw new IllegalStateException(exception); }
+            screen(4); assertTrue(((Button) window.lookup("#bookSearchResult")).isDisabled());
+            assertTrue(window.getSystem().getGuests().isEmpty());
         });
     }
 

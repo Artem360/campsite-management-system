@@ -106,3 +106,11 @@ and a separate executable smoke harness passed on Java 17. Maven and dependencie
 remain unavailable locally; GitHub Actions performs full mvn verify on the
 candidate commit before main is updated. This is not a claim that a new desktop
 GUI check or JUnit run occurred locally.
+
+
+## Persisted histories (Step 9)
+
+Snapshots retain retired campsite identity, cancellation flags and all shared
+booking relationships/order. Successful Load rebuilds report/history panes against
+the new model. Reports derive statuses at their reference date; pending/completed
+status is not frozen in the file. See PERSISTENCE.md.

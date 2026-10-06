@@ -75,5 +75,5 @@ then cancel and search again. This new search UI awaits manual confirmation.
 The user reported the preceding Step 6 GUI working on 2026-10-01 (9995525).
 That confirmation does not cover the new Step 7 interface.
 
-Data remains session-only. Step 8 implements removal/reassignment while preserving mandatory search
-criteria. Save/load/reset and final integration are the two remaining stages.
+Step 9 provides explicit local save/load. Step 8 implements removal/reassignment while preserving mandatory search
+criteria. Save/load/reset is implemented; final integration remains planned.

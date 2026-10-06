@@ -115,14 +115,25 @@ public class CampsiteSystem {
 
     /** Checks all business rules before updating the three shared references. */
     public void registerBooking(Booking booking, LocalDate today) {
+        linkBooking(booking, today, false);
+    }
+
+    /** Only the snapshot reader may restore historical/cancelled registrations. */
+    void restoreBooking(Booking booking, boolean cancelled) {
+        if (cancelled) { booking.cancel(); }
+        linkBooking(booking, LocalDate.now(), true);
+    }
+
+    private void linkBooking(Booking booking, LocalDate today, boolean restoring) {
         ModelValidation.required(booking, "Booking");
         ModelValidation.required(today, "Today");
         Guest guest = booking.getGuest();
         Plot plot = booking.getPlot();
-        if (guest.owner != this || plot.owner == null || plot.owner.owner != this || plot.isRetired()) {
+        if (guest.owner != this || plot.owner == null || plot.owner.owner != this
+                || (plot.isRetired() && (!restoring || booking.getStatus(today) == BookingStatus.PENDING))) {
             throw invalid("Guest and plot must be registered in this system.");
         }
-        if (booking.getStatus(today) != BookingStatus.PENDING) { throw invalid("Booking has already ended or been cancelled."); }
+        if (!restoring && booking.getStatus(today) != BookingStatus.PENDING) { throw invalid("Booking has already ended or been cancelled."); }
         ListCursor<Booking> registered = bookings.cursor();
         while (registered.hasNext()) {
             if (registered.next().getId() == booking.getId()) { throw invalid("Duplicate booking ID."); }
@@ -130,7 +141,14 @@ public class CampsiteSystem {
         if (!matches(plot, booking.getPreferences(), booking.getAgreedNightlyPrice())) {
             throw invalid("Plot or agreed nightly price does not meet the booking preferences.");
         }
-        if (!isAvailable(plot, booking.getArrival(), booking.getDeparture(), today)) {
+        SmartSearchRequest search = booking.getSearchRequest();
+        if (search != null && (!search.getArrival().equals(booking.getArrival()) || !search.getDeparture().equals(booking.getDeparture())
+                || !matchesSite(plot.owner, search)
+                || facilityMatches(plot.getFacilities(), search.getRequiredPlotFacilities()) != search.getRequiredPlotFacilities().size())) {
+            throw invalid("Stored search requirements do not match the booking plot or dates.");
+        }
+        if (booking.getStatus(today) != BookingStatus.CANCELLED
+                && !isAvailable(plot, booking.getArrival(), booking.getDeparture(), today)) {
             throw invalid("Plot already has an overlapping booking.");
         }
         bookings.add(booking);
@@ -259,6 +277,24 @@ public class CampsiteSystem {
             if (hasFacility(facilities, name)) { names.append(level).append(": ").append(name).append("; "); }
         }
         return names.toString();
+    }
+
+    void restoreArchivedPlot(Campsite site, Plot plot) {
+        requireCampsite(site); ModelValidation.required(plot, "Archived plot");
+        if (plot.owner != null) { throw invalid("Archived plot must not have active memberships."); }
+        ListCursor<CampingArea> areas = site.getAreas().cursor();
+        while (areas.hasNext()) {
+            ListCursor<Plot> active = areas.next().getPlots().cursor();
+            while (active.hasNext()) {
+                if (active.next().getId().equalsIgnoreCase(plot.getId())) { throw invalid("Duplicate archived plot ID."); }
+            }
+        }
+        ListCursor<Plot> archived = retiredPlots.cursor();
+        while (archived.hasNext()) {
+            Plot previous = archived.next();
+            if (previous.owner == site && previous.getId().equalsIgnoreCase(plot.getId())) { throw invalid("Duplicate archived plot ID."); }
+        }
+        plot.owner = site; plot.retire(); retiredPlots.add(plot);
     }
 
     public PlotRemovalPlan planPlotRemoval(Plot plot) { return planPlotRemoval(plot, LocalDate.now()); }

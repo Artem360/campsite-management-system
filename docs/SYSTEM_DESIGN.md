@@ -3,7 +3,7 @@
 ## Implemented scope
 
 The application uses custom linked storage for multiple campsites, zones,
-physical plots, guests and bookings. The JavaFX interface now provides Campsites, Guests, New booking, Reports and Smart search
+physical plots, guests and bookings. The JavaFX interface now provides Campsites, Guests, New booking, Reports, Smart search and Data
 tabs with scrollable forms and tree drill-down. Automatic plot selection remains
 a model operation. The initial linked-list demonstration has been replaced.
 
@@ -55,7 +55,7 @@ for supplied IDs. Area and plot string labels remain caller-selected.
 - `reporting`: grouped report snapshots, summaries and guest history (implemented).
 - Future search/reassignment services can use the model operations.
 - `ui`: JavaFX forms, record selectors, tree drill-down and expected-input messages (implemented).
-- Persistence is planned.
+- `model.SystemSnapshot` and `BookingSession`: validated local persistence/session replacement (implemented).
 
 No standard collections, maps, streams or regular arrays store application data.
 BigDecimal and LocalDate are value types. JavaFX child lists only compose the
@@ -87,7 +87,7 @@ See [Reporting](REPORTING.md) for APIs and snapshot/summary semantics.
 Desktop drill-down screens use these snapshots and refresh them on tab entry
 or an explicit Refresh request. See [Desktop UI](DESKTOP_UI.md).
 
-## Implemented removal and planned persistence/reset
+## Implemented removal and persistence/reset
 
 Physical removal plans every unfinished source booking within the same campsite,
 then revalidates the reviewed plan before any writes. Keep original identity,
@@ -97,10 +97,15 @@ plots retain campsite identity and completed/cancelled history; their IDs remain
 reserved. Single-area unlink is not provided. See PLOT_REMOVAL.md for the API,
 first-fit proof under disjoint source intervals, stale-plan rules and report scope.
 
-Save/load must preserve shared identity, archives, histories, cancellation state
-and IDs. Validate a temporary system before replacing current data. Invalid
-files must not destroy live data. Reset requires application confirmation.
-Persistence/reset remain planned for Step 9.
+Step 9 SystemSnapshot preserves shared identity, ordered memberships, archives,
+histories, cancellation state, original search criteria, quotes and IDs using
+versioned value records/custom linked pools. Load validates an isolated model
+before BookingSession replaces the live one; failures keep current data.
+Save verifies a temporary sibling before publishing; confirmed overwrite requires
+an atomic filesystem move. Reset requires application confirmation and replaces
+the session with a new empty model, leaving files intact. All panes rebuild on
+successful load/reset. No autosave/startup load. See PERSISTENCE.md for schema,
+limits, checksum and platform guarantees.
 
 ## Brief clarification
 
@@ -120,5 +125,5 @@ from it revalidates exactly that plot and preserves the original search request
 on Booking for future reassignment. The fifth JavaFX tab invalidates previews
 on criteria edits/tab refresh and shows errors without partial writes.
 See SMART_SEARCH.md for the implemented API and edge cases. Removal/reassignment is implemented in Step 8.
-Persistence/reset and integration remain planned. User-reported Step 6 manual
+Persistence/reset is implemented in Step 9; final integration remains planned. User-reported Step 6 manual
 GUI success was recorded on 2026-10-01; new Step 7 manual testing is outstanding.

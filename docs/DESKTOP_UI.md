@@ -2,8 +2,9 @@
 
 Run `mvn javafx:run` from the project directory. The application starts with an
 empty CampsiteSystem; no sample records or private guest data are included.
-Five tabs share that model. All data is held in memory and is lost when the
-application exits. Save/load is a future step, stated in the window itself.
+Six tabs share the current session model. Changes remain in memory until an
+explicit Save through Data. Startup is empty; Load restores a selected snapshot.
+The window states that changes are not saved automatically.
 
 ## Campsites
 
@@ -104,7 +105,8 @@ errors are not silently caught as if they were user mistakes.
    IDs and static dwelling capacity exceeding sleeping places. Correct and retry.
 9. Resize the window and scroll every form/tree; reach action buttons and read
    long messages. Use Tab, Shift+Tab and arrow keys for the principal workflows.
-10. Close/reopen and confirm the session is empty. Persistence is not implemented.
+10. Save using Data, restart, confirm Load and verify records/relationships.
+    Without explicit Load startup is empty; unsaved changes are not retained.
 
 ## Automated validation and limits
 
@@ -136,3 +138,14 @@ every record unchanged. Selection changes/tab refresh clear the review. Retired
 plot history remains accessible in Guests. See [removal guide](PLOT_REMOVAL.md)
 for policies/manual checks. Three new JavaFX tests bring the whole suite to 129.
 New Step 7/8 manual testing remains outstanding.
+
+
+## Data (Step 9)
+
+Choose a local snapshot path by text or file chooser; Save writes the complete
+session. Confirm overwrite for existing files. Load/Reset require confirmation
+of replacing the whole current session, and Load validates first. A bad file
+keeps records intact. Successful replacement rebuilds all panes and clears drafts,
+selected records and previews. Reset deletes no saved files. See [persistence](PERSISTENCE.md)
+for platform/file limits and manual checks. Four new real-control tests bring
+the suite to 148 tests; new Steps 7–9 Windows manual checks remain outstanding.

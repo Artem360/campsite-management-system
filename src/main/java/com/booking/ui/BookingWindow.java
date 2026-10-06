@@ -1,22 +1,32 @@
 package com.booking.ui;
 
 import com.booking.model.CampsiteSystem;
+import com.booking.model.BookingSession;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
-/** Five desktop workflows sharing one in-memory model. */
+/** Desktop workflows rebuilt together when a validated load or reset replaces the model. */
 public final class BookingWindow extends VBox {
+    private final BookingSession session;
     public BookingWindow(CampsiteSystem system) {
-        if (system == null) { throw new IllegalArgumentException("System is required."); }
+        session = new BookingSession(system);
+        rebuild(null, "data/campsite.cbs");
+    }
+    public CampsiteSystem getSystem() { return session.getSystem(); }
+
+    private void rebuild(String status, String path) {
+        CampsiteSystem system = session.getSystem();
+        getChildren().clear();
         setSpacing(12); setPadding(new Insets(16));
         Label title = UiSupport.heading("Campsite Management System");
-        Label note = UiSupport.label("Data is held in memory for this session. Saving and loading are not available yet. Prices are in EUR.");
+        Label note = UiSupport.label("Use the Data tab to save or load a local snapshot. Changes are not saved automatically. Prices are in EUR.");
         CampsitePane campsites = new CampsitePane(system);
         GuestPane guests = new GuestPane(system);
         BookingPane bookings = new BookingPane(system);
         ReportsPane reports = new ReportsPane(system);
         SmartSearchPane search = new SmartSearchPane(system);
+        DataPane data = new DataPane(session, this::rebuild, path, status);
         TabPane tabs = new TabPane(); tabs.setId("mainTabs");
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         tabs.getTabs().add(tab("Campsites", campsites));
@@ -24,6 +34,7 @@ public final class BookingWindow extends VBox {
         tabs.getTabs().add(tab("New booking", bookings));
         tabs.getTabs().add(tab("Reports", reports));
         tabs.getTabs().add(tab("Smart search", search));
+        tabs.getTabs().add(tab("Data", data));
         tabs.getSelectionModel().selectedIndexProperty().addListener((observable, previous, current) -> {
             switch (current.intValue()) {
                 case 0 -> campsites.refresh();
@@ -37,6 +48,7 @@ public final class BookingWindow extends VBox {
         getChildren().addAll(title, note, tabs);
         VBox.setVgrow(tabs, javafx.scene.layout.Priority.ALWAYS);
         campsites.refresh();
+        if (status != null) { tabs.getSelectionModel().select(5); }
     }
 
     private Tab tab(String title, VBox content) {

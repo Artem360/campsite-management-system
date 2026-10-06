@@ -12,8 +12,8 @@ shared physical plots, conflicts, cancellation and automatic completion.
 Grouped reports and guest history use unique totals and stable snapshots.
 The JavaFX desktop now has Campsites, Guests, New booking and Reports tabs,
 with creation forms, facility/zone linking, cancellation and tree drill-down.
-Smart search across campsites is implemented with mandatory filters, preferred-facility ranking, exact EUR quotes and booking revalidation. Reviewed physical plot removal/reassignment is also implemented. Persistence/reset and final
-integration remain planned. See the [desktop guide](docs/DESKTOP_UI.md).
+Smart search across campsites is implemented with mandatory filters, preferred-facility ranking, exact EUR quotes and booking revalidation. Reviewed physical plot removal/reassignment is also implemented. Local save/load and confirmed reset are implemented; final
+integration/demo preparation remains planned. See the [desktop guide](docs/DESKTOP_UI.md).
 
 ## Requirements
 
@@ -95,8 +95,8 @@ module. A separate executable assertion harness passed checks of shared plots,
 consistent booking links, overlap rejection, nightly totals, cancellation,
 completion, normalization, EUR precision and capacity. Maven and JavaFX/JUnit dependencies are unavailable in this execution
 environment; GitHub Actions runs `mvn verify` for the published commit.
-The suite now defines 129 tests: 79 existing model/structure/report tests,
-14 search model tests, 15 removal model tests, 5 parser tests and 16 real JavaFX tests.
+The suite now defines 148 tests: 79 earlier model/structure/report tests,
+14 search tests, 15 removal tests, 15 snapshot/session tests, 5 parser tests and 20 real JavaFX tests.
 Historical CI results above apply to their stated commits, not this new change.
 The previous user-confirmed desktop check predates the ScrollPane change.
 
@@ -147,7 +147,7 @@ allocation, tree details, cancellation, guest history and small-window rendering
 The desktop-test-results artifact includes a synthetic-data screenshot and JUnit
 reports. Local Java 17 can compile non-JavaFX code; Maven/JavaFX dependencies
 remain unavailable locally. See [desktop workflows](docs/DESKTOP_UI.md) for limits
-and manual testing guidance. Data is currently session-only.
+and manual testing guidance. Use the Data tab to save/load explicitly; there is no automatic save.
 
 
 ## Smart search (Step 7)
@@ -157,8 +157,8 @@ stars and separate required campsite/plot facilities. Preferred facility matches
 rank first, lower stay price second, and insertion order breaks remaining ties.
 Preview shows the explanation and EUR quote without reserving anything. Book
 this plot checks availability again and retains the original immutable criteria.
-Read [smart search rules and manual checks](docs/SMART_SEARCH.md). Step 8 also implements removal/reassignment. Two planned
-steps remain: persistence/reset and final integration.
+Read [smart search rules and manual checks](docs/SMART_SEARCH.md). Step 8 also implements removal/reassignment. Step 9 implements persistence/reset; final
+integration/demo preparation remains planned.
 
 Step 7 executed validation: [CI run 36849952897](https://github.com/Artem360/campsite-management-system/actions/runs/36849952897) passed full Maven verify with 111 tests, zero failures/errors/skips.
 The generated search image was reviewed; new Windows manual testing remains outstanding.
@@ -174,3 +174,16 @@ preserved. See [rules, API and manual checks](docs/PLOT_REMOVAL.md).
 
 Step 8 executed validation: [CI run 37454402554](https://github.com/Artem360/campsite-management-system/actions/runs/37454402554) passed Maven verify with 129 tests, zero failures/errors/skips.
 The removal review screenshot was inspected. New Windows manual testing remains outstanding.
+
+
+## Local save/load and reset (Step 9)
+
+Use Data to choose a `.cbs` path, save explicitly, or confirm Load/Reset of the
+whole session. Loading validates a separate model before replacement; invalid
+files keep current data. Saves preserve shared objects, all histories, archived
+plots, original requirements, quotes and IDs. Existing-file replacement requires
+explicit overwrite permission. Reset leaves saved files intact. The application
+starts empty; load a snapshot after restart. Read [format, limits and manual checks](docs/PERSISTENCE.md).
+
+Step 9 executed validation: [CI run 37457418682](https://github.com/Artem360/campsite-management-system/actions/runs/37457418682) passed full Maven verify with 148 tests, zero failures/errors/skips.
+The Data-tab image was reviewed. Manual Windows save/load/reset checks remain outstanding.

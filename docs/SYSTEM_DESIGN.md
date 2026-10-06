@@ -32,7 +32,7 @@ See [Domain model](DOMAIN_MODEL.md) for field rules and API examples.
 | Sleeping places | `beds` counts places, so a double bed counts as two; dwellings need a bedroom |
 | Cancellation | Any registered unfinished stay, including one already started |
 | Completion | Automatic derived COMPLETED status on departure date, without deleting history |
-| Failed future reassignment | Block physical plot removal if every affected unfinished booking cannot be moved |
+| Failed reassignment | Block physical plot removal if every affected unfinished booking cannot be moved |
 
 The capacity rule is a reasonable project policy selected following the user's
 instruction, not a claimed legal occupancy standard. Cancellation is distinct
@@ -87,23 +87,20 @@ See [Reporting](REPORTING.md) for APIs and snapshot/summary semantics.
 Desktop drill-down screens use these snapshots and refresh them on tab entry
 or an explicit Refresh request. See [Desktop UI](DESKTOP_UI.md).
 
-## Planned removal, persistence and reset
+## Implemented removal and planned persistence/reset
 
-Physical plot removal must remove all its zone memberships. Plan reassignment
-of every affected unfinished booking within the same campsite before mutation,
-checking tentative assignments against each other and existing reservations.
-If any booking cannot move, leave the entire system unchanged. Cancelled and
-completed history must remain accessible. A greedy approach may miss a valid
-combination; choose and document the algorithm when implementing this feature.
+Physical removal plans every unfinished source booking within the same campsite,
+then revalidates the reviewed plan before any writes. Keep original identity,
+dates, requirements and agreed EUR quote; replacement advertised price must
+meet the original nightly budget. Shared memberships are all removed. Retired
+plots retain campsite identity and completed/cancelled history; their IDs remain
+reserved. Single-area unlink is not provided. See PLOT_REMOVAL.md for the API,
+first-fit proof under disjoint source intervals, stale-plan rules and report scope.
 
-Preserving the agreed quote during a move is the proposed pricing policy; it
-still needs confirmation before reassignment is implemented. Also decide whether
-removing just one zone membership needs a separate operation.
-
-Save/load must preserve shared identity, histories, cancellation state and IDs.
-Validate a temporary system before replacing current data. Invalid files must
-not destroy live data. Reset requires confirmation. None of these operations
-is implemented yet.
+Save/load must preserve shared identity, archives, histories, cancellation state
+and IDs. Validate a temporary system before replacing current data. Invalid
+files must not destroy live data. Reset requires application confirmation.
+Persistence/reset remain planned for Step 9.
 
 ## Brief clarification
 
@@ -122,6 +119,6 @@ SmartSearchResult is an unreserved quote with an explanation. Creating a booking
 from it revalidates exactly that plot and preserves the original search request
 on Booking for future reassignment. The fifth JavaFX tab invalidates previews
 on criteria edits/tab refresh and shows errors without partial writes.
-See SMART_SEARCH.md for the implemented API and edge cases. Removal/reassignment,
-persistence/reset and integration remain planned. User-reported Step 6 manual
+See SMART_SEARCH.md for the implemented API and edge cases. Removal/reassignment is implemented in Step 8.
+Persistence/reset and integration remain planned. User-reported Step 6 manual
 GUI success was recorded on 2026-10-01; new Step 7 manual testing is outstanding.

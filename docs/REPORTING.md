@@ -85,8 +85,11 @@ A shared plot can be visited more than once. Summary duplicate detection uses
 custom linked ID lists, giving quadratic worst-case work in the number of viewed
 entries. Guest history resolves campsite identity through registered memberships
 for each booking. These simple loops suit the current coursework scale.
-Future physical plot removal must preserve historical campsite identity before
-removing all memberships; that removal API is not yet implemented.
+Step 8 removal preserves campsite identity on archived plots. Guest history reads
+that retained owner after all area memberships disappear. Pending hierarchy
+reports use the current active layout, not an archived historical layout; an
+old reference date does not bring retired plots back. Existing snapshots retain
+copied values; refresh shows current assignments. See PLOT_REMOVAL.md.
 
 No sorting or report export is included. Step 6 JavaFX screens navigate the
 hierarchy without recomputing business totals; see [Desktop UI](DESKTOP_UI.md).

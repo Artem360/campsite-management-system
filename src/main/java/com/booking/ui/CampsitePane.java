@@ -11,6 +11,9 @@ import javafx.scene.layout.VBox;
 final class CampsitePane extends VBox {
     private final CampsiteSystem system;
     private boolean refreshing;
+    private PlotRemovalPlan removalPlan;
+    private final Label removalDetails = UiSupport.label("Review a plan before removing the selected physical plot from all its areas.");
+    private final Button removeButton;
     private final Label message = UiSupport.label("Create a campsite, then an area and physical plots. Select records below to view their details.");
     private final Label details = UiSupport.label("");
     private final ComboBox<Campsite> campsite = UiSupport.choice("selectedCampsite", value -> "#" + value.getId() + " — " + value.getName());
@@ -35,9 +38,17 @@ final class CampsitePane extends VBox {
     private final TextField facility = UiSupport.field("facilityName", "");
 
     CampsitePane(CampsiteSystem system) {
-        this.system = system; message.setId("campsiteMessage"); electricity.setId("plotElectricity");
+        this.system = system;
+        removalDetails.setId("plotRemovalDetails");
+        removeButton = UiSupport.button("confirmPlotRemoval", "Confirm removal and move bookings", message, this::confirmRemoval);
+        removeButton.setDisable(true);
+        message.setId("campsiteMessage"); electricity.setId("plotElectricity");
         getChildren().addAll(message, UiSupport.row("Selected campsite", campsite),
                 UiSupport.row("Selected area", area), UiSupport.row("Selected physical plot", plot), details,
+                UiSupport.heading("Remove physical plot from all areas"),
+                UiSupport.label("Unfinished bookings must move within this campsite. Completed/cancelled history and agreed prices are preserved. If any move fails, nothing is removed."),
+                UiSupport.button("reviewPlotRemoval", "Review removal plan", message, this::reviewRemoval),
+                removalDetails, removeButton, UiSupport.result(message), new Separator(),
                 UiSupport.heading("Create campsite"), UiSupport.row("Name", name), UiSupport.row("Address", address),
                 UiSupport.row("Stars (0–5)", stars), UiSupport.row("Contact details", contact),
                 UiSupport.button("createCampsite", "Create campsite", message, this::createCampsite), UiSupport.result(message),
@@ -58,7 +69,7 @@ final class CampsitePane extends VBox {
                 UiSupport.button("addPlotFacility", "Add selected plot facility", message, this::addPlotFacility), UiSupport.result(message));
         campsite.valueProperty().addListener((observable, old, selected) -> { if (!refreshing) { refresh(); } });
         area.valueProperty().addListener((observable, old, selected) -> { if (!refreshing) { refresh(); } });
-        plot.valueProperty().addListener((observable, old, selected) -> { if (!refreshing) { showDetails(); } });
+        plot.valueProperty().addListener((observable, old, selected) -> { if (!refreshing) { invalidateRemoval(); showDetails(); } });
         type.valueProperty().addListener((observable, old, selected) -> {
             boolean dwelling = selected == PlotType.STATIC_DWELLING;
             electricity.setDisable(dwelling);
@@ -71,6 +82,7 @@ final class CampsitePane extends VBox {
     }
 
     void refresh() {
+        invalidateRemoval();
         refreshing = true;
         try {
             UiSupport.populate(campsite, system.getCampsites());
@@ -91,6 +103,40 @@ final class CampsitePane extends VBox {
             UiSupport.populate(existingPlot, new ListView<>(unique));
         } finally { refreshing = false; }
         showDetails();
+    }
+
+    private void invalidateRemoval() {
+        removalPlan = null; removeButton.setDisable(true);
+        removalDetails.setText("Review a plan before removing the selected physical plot from all its areas.");
+    }
+    private void reviewRemoval() {
+        invalidateRemoval();
+        Plot selected = UiSupport.selected(plot, "Plot");
+        removalPlan = system.planPlotRemoval(selected);
+        StringBuilder text = new StringBuilder("Remove plot " + selected.getId() + " from ALL areas of "
+                + selected.getCampsite().getName() + ". Move " + removalPlan.getAssignments().size() + " unfinished booking(s).\n");
+        ListCursor<PlotReassignment> moves = removalPlan.getAssignments().cursor();
+        while (moves.hasNext()) {
+            PlotReassignment move = moves.next(); Booking booking = move.getBooking();
+            text.append("Booking #").append(booking.getId()).append(": ").append(selected.getId()).append(" → ")
+                    .append(move.getReplacement().getId()).append("; ").append(booking.getArrival()).append(" to ")
+                    .append(booking.getDeparture()).append("; agreed EUR ").append(booking.getAgreedNightlyPrice()).append(" per night.\n");
+        }
+        text.append("Completed/cancelled bookings stay in archived history. This plot and its ID cannot be reused. Confirm to apply this plan.");
+        removalDetails.setText(text.toString()); removeButton.setDisable(false);
+        UiSupport.success(message, "Removal plan ready. No data changed. Review the moves before confirming.");
+    }
+    private void confirmRemoval() {
+        if (removalPlan == null || removalPlan.getPlot() != plot.getValue()) {
+            throw new IllegalArgumentException("Review a new removal plan first.");
+        }
+        Plot source = removalPlan.getPlot(); int count = removalPlan.getAssignments().size();
+        try {
+            system.removePlot(removalPlan); refresh();
+            removalDetails.setText("Plot " + source.getId() + " removed from all areas. " + count
+                    + " booking(s) moved; historical records retained. View Reports or Guests for updated assignments.");
+            UiSupport.success(message, "Plot removed successfully. Booking IDs, dates, requirements and agreed prices were preserved.");
+        } catch (IllegalArgumentException exception) { invalidateRemoval(); throw exception; }
     }
 
     private void showDetails() {

@@ -229,4 +229,44 @@ class BookingWindowTest {
         });
     }
 
+    private Plot addReplacement() {
+        Campsite site = system.getCampsites().get(0);
+        Plot replacement = new Plot("P2", PlotType.PITCH, false, 0, 0, 30, 4, new BigDecimal("15"), null);
+        system.registerPlot(site, site.getAreas().get(0), replacement); return replacement;
+    }
+    @Test void removalUiReviewsThenMovesBookingAndRefreshesReports() throws Exception {
+        fx(() -> {
+            setupRecords(); Plot replacement = addReplacement(); screen(2); click("createBooking"); screen(0);
+            Plot original = system.getBookings().get(0).getPlot(); click("reviewPlotRemoval");
+            assertFalse(original.isRetired()); assertTrue(text("plotRemovalDetails").contains("P1 → P2"));
+            click("confirmPlotRemoval"); assertTrue(original.isRetired()); assertSame(replacement, system.getBookings().get(0).getPlot());
+            assertEquals(new BigDecimal("12.35"), system.getBookings().get(0).getAgreedNightlyPrice());
+            screen(3); assertTrue(text("reportSummary").contains("Bookings: 1"));
+            screen(1); assertTrue(text("guestMessage").contains("history") || window.lookup("#guestHistoryTree") != null);
+        });
+    }
+    @Test void removalUiBlocksImpossiblePlanAndSelectionChangesInvalidateReview() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(2); click("createBooking"); screen(0); click("reviewPlotRemoval");
+            assertTrue(text("campsiteMessage").contains("Cannot remove plot"));
+            assertTrue(((Button) window.lookup("#confirmPlotRemoval")).isDisabled());
+            assertFalse(system.getBookings().get(0).getPlot().isRetired());
+            Plot replacement = addReplacement(); screen(1); screen(0); click("reviewPlotRemoval");
+            @SuppressWarnings("unchecked") ComboBox<Plot> choice = (ComboBox<Plot>) window.lookup("#selectedPlot");
+            choice.setValue(replacement); assertTrue(((Button) window.lookup("#confirmPlotRemoval")).isDisabled());
+            assertTrue(system.getRetiredPlots().isEmpty());
+        });
+    }
+    @Test void removalUiRejectsStaleReviewWithoutPartialMutation() throws Exception {
+        fx(() -> {
+            setupRecords(); Plot replacement = addReplacement(); screen(2); click("createBooking"); screen(0); click("reviewPlotRemoval");
+            Plot source = system.getBookings().get(0).getPlot();
+            system.registerBooking(new Booking(2, system.getGuests().get(0), replacement, LocalDate.now().plusDays(1),
+                    LocalDate.now().plusDays(2), new BookingPreferences(PlotType.PITCH, 2, false, 0, 0, new BigDecimal("20")), new BigDecimal("15")));
+            click("confirmPlotRemoval"); assertFalse(source.isRetired()); assertSame(source, system.getBookings().get(0).getPlot());
+            assertTrue(text("campsiteMessage").contains("no longer valid"));
+            assertTrue(((Button) window.lookup("#confirmPlotRemoval")).isDisabled());
+        });
+    }
+
 }

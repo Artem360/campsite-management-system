@@ -10,7 +10,10 @@ import com.booking.structures.ListView;
 public class CampsiteSystem {
     private final CustomLinkedList<Campsite> campsites = new CustomLinkedList<>();
     private final CustomLinkedList<Guest> guests = new CustomLinkedList<>();
+    private final CustomLinkedList<Plot> retiredPlots = new CustomLinkedList<>();
     private final CustomLinkedList<Booking> bookings = new CustomLinkedList<>();
+
+    public ListView<Plot> getRetiredPlots() { return new ListView<>(retiredPlots); }
 
     public ListView<Campsite> getCampsites() { return new ListView<>(campsites); }
     public ListView<Guest> getGuests() { return new ListView<>(guests); }
@@ -84,6 +87,14 @@ public class CampsiteSystem {
         if (area.owner != campsite || !campsite.getAreas().contains(area)) {
             throw invalid("Area must be registered in this campsite.");
         }
+        if (plot.isRetired()) { throw invalid("Retired plots cannot be registered again."); }
+        ListCursor<Plot> archived = retiredPlots.cursor();
+        while (archived.hasNext()) {
+            Plot previous = archived.next();
+            if (previous.owner == campsite && previous.getId().equalsIgnoreCase(plot.getId())) {
+                throw invalid("Plot ID is reserved by retired history in this campsite.");
+            }
+        }
         if (plot.owner != null && plot.owner != campsite) { throw invalid("Plot belongs to another campsite."); }
         if (area.getPlots().contains(plot)) { throw invalid("Plot is already in this area."); }
         ListCursor<CampingArea> areas = campsite.getAreas().cursor();
@@ -108,7 +119,7 @@ public class CampsiteSystem {
         ModelValidation.required(today, "Today");
         Guest guest = booking.getGuest();
         Plot plot = booking.getPlot();
-        if (guest.owner != this || plot.owner == null || plot.owner.owner != this) {
+        if (guest.owner != this || plot.owner == null || plot.owner.owner != this || plot.isRetired()) {
             throw invalid("Guest and plot must be registered in this system.");
         }
         if (booking.getStatus(today) != BookingStatus.PENDING) { throw invalid("Booking has already ended or been cancelled."); }
@@ -248,6 +259,112 @@ public class CampsiteSystem {
             if (hasFacility(facilities, name)) { names.append(level).append(": ").append(name).append("; "); }
         }
         return names.toString();
+    }
+
+    public PlotRemovalPlan planPlotRemoval(Plot plot) { return planPlotRemoval(plot, LocalDate.now()); }
+
+    /** Build the entire proposal without changing memberships or reservations. */
+    public PlotRemovalPlan planPlotRemoval(Plot plot, LocalDate today) {
+        requireActivePlot(plot); ModelValidation.required(today, "Today");
+        CustomLinkedList<Plot> candidates = replacementPlots(plot);
+        CustomLinkedList<PlotReassignment> assignments = new CustomLinkedList<>();
+        ListCursor<Booking> affected = plot.getBookings().cursor();
+        while (affected.hasNext()) {
+            Booking booking = affected.next();
+            if (booking.getStatus(today) != BookingStatus.PENDING) { continue; }
+            Plot target = null; ListCursor<Plot> choices = candidates.cursor();
+            while (choices.hasNext()) {
+                Plot candidate = choices.next();
+                if (canReassign(booking, candidate, today) && fitsPlan(booking, candidate, new ListView<>(assignments))) {
+                    target = candidate; break;
+                }
+            }
+            if (target == null) { throw invalid("Cannot remove plot: no suitable free replacement for booking #" + booking.getId() + ". No data changed."); }
+            assignments.add(new PlotReassignment(booking, target));
+        }
+        return new PlotRemovalPlan(this, plot, today, assignments);
+    }
+
+    public PlotRemovalPlan removePlot(Plot plot) { return removePlot(plot, LocalDate.now()); }
+    public PlotRemovalPlan removePlot(Plot plot, LocalDate today) {
+        PlotRemovalPlan plan = planPlotRemoval(plot, today); removePlot(plan, today); return plan;
+    }
+    public void removePlot(PlotRemovalPlan plan) { removePlot(plan, LocalDate.now()); }
+
+    /** All expected failures are checked before applying any part of the proposal. */
+    public void removePlot(PlotRemovalPlan plan, LocalDate today) {
+        ModelValidation.required(plan, "Removal plan"); ModelValidation.required(today, "Today");
+        if (plan.owner != this) { throw invalid("Removal plan must belong to this system."); }
+        Plot source = plan.getPlot(); requireActivePlot(source);
+        int pending = 0; ListCursor<Booking> sourceBookings = source.getBookings().cursor();
+        while (sourceBookings.hasNext()) {
+            Booking booking = sourceBookings.next();
+            if (booking.getStatus(today) == BookingStatus.PENDING) {
+                pending++;
+                if (!containsAssignment(plan, booking)) { throw invalid("Removal plan changed. Review a new plan."); }
+            }
+        }
+        if (pending != plan.getAssignments().size()) { throw invalid("Removal plan changed. Review a new plan."); }
+        ListCursor<PlotReassignment> moves = plan.getAssignments().cursor();
+        while (moves.hasNext()) {
+            PlotReassignment move = moves.next(); Booking booking = move.getBooking(); Plot target = move.getReplacement();
+            if (booking.getPlot() != source || booking.getStatus(today) != BookingStatus.PENDING
+                    || !source.getBookings().contains(booking) || !bookings.contains(booking)
+                    || target == source || target.owner != source.owner || !isActivePlot(target)
+                    || !canReassign(booking, target, today) || !fitsPlan(booking, target, plan.getAssignments())) {
+                throw invalid("Removal plan is no longer valid. Review a new plan. No data changed.");
+            }
+        }
+        moves = plan.getAssignments().cursor();
+        while (moves.hasNext()) {
+            PlotReassignment move = moves.next(); Booking booking = move.getBooking();
+            source.removeBooking(booking); booking.reassign(move.getReplacement()); move.getReplacement().addBooking(booking);
+        }
+        ListCursor<CampingArea> areas = source.owner.getAreas().cursor();
+        while (areas.hasNext()) { areas.next().removePlot(source); }
+        source.retire(); retiredPlots.add(source);
+    }
+
+    private boolean containsAssignment(PlotRemovalPlan plan, Booking booking) {
+        ListCursor<PlotReassignment> moves = plan.getAssignments().cursor();
+        while (moves.hasNext()) { if (moves.next().getBooking() == booking) { return true; } }
+        return false;
+    }
+    private boolean fitsPlan(Booking booking, Plot target, ListView<PlotReassignment> assignments) {
+        ListCursor<PlotReassignment> moves = assignments.cursor();
+        while (moves.hasNext()) {
+            PlotReassignment move = moves.next(); Booking other = move.getBooking();
+            if (other != booking && move.getReplacement() == target
+                    && booking.getArrival().isBefore(other.getDeparture()) && other.getArrival().isBefore(booking.getDeparture())) { return false; }
+        }
+        return true;
+    }
+    private boolean canReassign(Booking booking, Plot target, LocalDate today) {
+        if (!matches(target, booking.getPreferences(), target.getNightlyPrice())
+                || !matches(target, booking.getPreferences(), booking.getAgreedNightlyPrice())
+                || !isAvailable(target, booking.getArrival(), booking.getDeparture(), today)) { return false; }
+        SmartSearchRequest request = booking.getSearchRequest();
+        return request == null || (matchesSite(target.owner, request) && matchesSearchPlot(target, request));
+    }
+    private CustomLinkedList<Plot> replacementPlots(Plot source) {
+        CustomLinkedList<Plot> candidates = new CustomLinkedList<>(); ListCursor<CampingArea> areas = source.owner.getAreas().cursor();
+        while (areas.hasNext()) {
+            ListCursor<Plot> plots = areas.next().getPlots().cursor();
+            while (plots.hasNext()) {
+                Plot candidate = plots.next();
+                if (candidate != source && !candidate.isRetired() && !candidates.contains(candidate)) { candidates.add(candidate); }
+            }
+        }
+        return candidates;
+    }
+    private boolean isActivePlot(Plot plot) {
+        if (plot == null || plot.owner == null || plot.owner.owner != this || plot.isRetired()) { return false; }
+        ListCursor<CampingArea> areas = plot.owner.getAreas().cursor();
+        while (areas.hasNext()) { if (areas.next().getPlots().contains(plot)) { return true; } }
+        return false;
+    }
+    private void requireActivePlot(Plot plot) {
+        if (!isActivePlot(plot)) { throw invalid("Plot must be active and registered in this system."); }
     }
 
     private long nextBookingId() {

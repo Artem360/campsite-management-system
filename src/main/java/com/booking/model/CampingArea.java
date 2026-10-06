@@ -26,6 +26,8 @@ public class CampingArea {
     public ListView<Plot> getPlots() {
         return new ListView<>(plots);
     }
+    void removePlot(Plot value) { plots.remove(value); }
+
     void addPlot(Plot value) {
         plots.add(value);
     }

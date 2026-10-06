@@ -9,6 +9,7 @@ This folder is the ongoing description of the system. Update it alongside code.
 | [Desktop UI](DESKTOP_UI.md) | Forms, navigation, validation and manual desktop checklist |
 | [Smart search](SMART_SEARCH.md) | Cross-site filters, ranking, preview and booking revalidation |
 | [Plot removal](PLOT_REMOVAL.md) | Reviewed reassignment, atomic failures and archived history |
+| [Persistence](PERSISTENCE.md) | Snapshot format, atomic replacement, reset and manual checks |
 | [Reporting](REPORTING.md) | Grouped pending reports, unique totals and guest history |
 | [Linked list](LINKED_LIST.md) | How the implemented data structure works |
 | [Development plan](DEVELOPMENT_PLAN.md) | Ordered tasks and acceptance criteria |

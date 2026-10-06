@@ -65,7 +65,7 @@ refreshing reflects current assignments. Pending hierarchy reports describe the
 CURRENT active campsite/area layout at a chosen status reference date, not an
 archived historical layout. They exclude retired plots, even if a completed
 archived stay would have been pending at an earlier reference date. Use guest
-history for archived bookings. Save/load must preserve this archive in Step 9.
+history for archived bookings. Step 9 save/load preserves this archive.
 
 ## Desktop and manual checks
 
@@ -99,5 +99,5 @@ protection, ongoing/historical conflicts, stale plans, required search facilitie
 and GUI review/confirmation/refresh. The suite defines 129 tests. Local Java 17
 compilation and whitespace checks run here; Maven/JavaFX execution runs in CI.
 New removal UI manual Windows testing remains outstanding; no new manual
-confirmation was supplied for Step 7. Two stages remain: persistence/reset and
-final integration/demo preparation.
+confirmation was supplied for Step 7. Step 9 now implements persistence/reset. Only
+final integration/demo preparation remains planned.

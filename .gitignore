@@ -7,3 +7,6 @@ target/
 .DS_Store
 Thumbs.db
 data/
+
+*.cbs
+.campsite-*.tmp

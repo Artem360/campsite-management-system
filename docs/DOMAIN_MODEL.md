@@ -143,7 +143,7 @@ identifiers/ownership, preference rejection, overlaps/adjacency, nightly budgets
 cancellation/completion, normalization, EUR precision and sleeping capacity.
 
 Automatic area allocation and cross-campsite smart search are implemented.
-Step 8 adds plot removal/reassignment; persistence and reset remain planned.
+Step 8 adds plot removal/reassignment; Step 9 adds explicit save/load and confirmed reset.
 Step 6 supplies desktop
 forms through the ui package without moving business rules into event handlers.
 
@@ -194,3 +194,14 @@ Booking.getPlot() may change only through this operation. Completed/cancelled
 bookings retain their archived plot; Plot.getCampsite() remains available after
 retirement. Plot.isRetired() and CampsiteSystem.getRetiredPlots() expose read-only
 archive state. Retired objects and IDs cannot be reused. See PLOT_REMOVAL.md.
+
+
+## Snapshot/session API (Step 9)
+
+SystemSnapshot.save(system, path, allowOverwrite) and load(path) preserve shared
+record identity through validated value records/custom linked pools. BookingSession
+loads into a temporary model before swapping its current reference and resets
+only when confirmed. Historical restore helpers are package-private; public
+registration retains its existing rules. Snapshot ownership/conflicts/required
+criteria are checked before accepting the file. See PERSISTENCE.md for the format,
+limits, save guarantees and original order/ID behavior.

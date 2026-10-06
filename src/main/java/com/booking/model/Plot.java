@@ -62,6 +62,11 @@ public class Plot {
     public boolean isRetired() { return retired; }
     void retire() { retired = true; }
     void removeBooking(Booking booking) { bookings.remove(booking); }
+    void restoreBookingOrder(ListView<Booking> order) {
+        bookings.clear();
+        com.booking.structures.ListCursor<Booking> cursor = order.cursor();
+        while (cursor.hasNext()) { bookings.add(cursor.next()); }
+    }
 
     public String getId() {
         return id;

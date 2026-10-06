@@ -326,3 +326,38 @@ wrapped guidance and vertical scrolling rendered correctly. The artifact is
 11154654353, digest sha256:cc5641593c4f1422f4e5120a0cbeeb781cb468f2b7a792096cf38cac01813905.
 The subsequent documentation-only update records this evidence and corrects
 current design wording; production/test sources are unchanged from that run.
+
+
+## 2026-10-06 — Step 8: safe physical plot removal and reassignment
+
+Added a read-only complete removal plan and confirmation API. Deduplicated
+same-campsite replacements meet original base requirements, nightly budget,
+mandatory search stars/facilities and full-date availability. First-fit is
+sufficient because unfinished source stays on one physical plot are pairwise
+nonoverlapping under existing registration; tentative overlaps are still
+checked defensively. Existing other-plot reservations are never displaced.
+All expected stale/invalid plan checks precede mutation; no partial writes.
+
+Keep the same Booking instances, IDs, guest/date/preferences/search request and
+agreed EUR quotes. This adopts the existing proposed quote-preservation policy
+within the user's authorized next step. Remove every source membership, retain
+completed/cancelled source bookings in a custom linked retired archive and reserve
+retired IDs to avoid history ambiguity. Guest history now resolves the retained
+plot campsite instead of searching active memberships. Pending reports describe
+current active layout; they do not reconstruct retired historical layouts.
+
+Campsites now previews booking/target/date/quote moves and explicitly confirms
+the reviewed plan; selection changes/tab refresh and failed confirmation clear
+it. Wrote fifteen model tests before implementation and three JavaFX tests for
+review/confirmation, impossible plans, invalidation and stale-plan no-write
+failures. Suite defines 129 tests. Local Java 17 compilation and diff checks pass;
+Maven/JavaFX dependencies are unavailable here. Full Maven verify runs in GitHub
+Actions before main promotion; execution results are recorded when available.
+Updated design/model/report/desktop/search guides, plan, README and added removal
+API/policy/manual guide. No user manual confirmation of Step 7 or Step 8 is
+claimed. Persistence/reset and final integration are the two remaining stages.
+
+Initial CI run 37454181750 passed 129 tests with zero failures, errors or skips
+for source candidate 7c0f293. Added an explicit removal review screenshot, a
+stronger guest-history assignment assertion and retired search-preview checks
+after that run; the revised source requires a fresh full CI check before main.

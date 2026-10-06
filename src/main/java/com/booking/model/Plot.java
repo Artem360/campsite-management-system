@@ -7,6 +7,7 @@ import com.booking.structures.ListView;
 /** An empty pitch or static dwelling with its own booking references. */
 public class Plot {
     Campsite owner;
+    private boolean retired;
     private final String id;
     private final PlotType type;
     private final boolean electricity;
@@ -56,6 +57,11 @@ public class Plot {
         this.nightlyPrice = ModelValidation.money(nightlyPrice, "Nightly price");
         this.photoUrl = ModelValidation.optionalText(photoUrl);
     }
+
+    public Campsite getCampsite() { return owner; }
+    public boolean isRetired() { return retired; }
+    void retire() { retired = true; }
+    void removeBooking(Booking booking) { bookings.remove(booking); }
 
     public String getId() {
         return id;

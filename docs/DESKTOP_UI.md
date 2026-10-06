@@ -26,8 +26,8 @@ Sharing adds neither accommodation capacity nor extra booking availability.
 
 The facility field has separate buttons for the selected campsite or plot.
 Selected record details show facilities, dimensions, capacity and prices. Facility
-name duplicates remain permitted by the current model. No editing or deletion
-workflow is introduced in this step.
+name duplicates remain permitted by the current model. Editing remains unimplemented. Step 8 adds reviewed physical plot removal and
+reassignment; see PLOT_REMOVAL.md.
 
 ## Guests
 
@@ -125,3 +125,14 @@ The new Smart search tab still needs manual testing.
 
 The fifth tab previews the best matching plot across campsites, then books the
 reviewed result after revalidation. See [criteria, ranking and manual checks](SMART_SEARCH.md).
+
+
+## Reviewed plot removal (Step 8)
+
+Campsites now provides Review removal plan and Confirm removal and move bookings
+near the selected plot. Preview lists all-area scope, target moves and retained
+quotes without changes. Confirmation revalidates; a missing replacement leaves
+every record unchanged. Selection changes/tab refresh clear the review. Retired
+plot history remains accessible in Guests. See [removal guide](PLOT_REMOVAL.md)
+for policies/manual checks. Three new JavaFX tests bring the whole suite to 129.
+New Step 7/8 manual testing remains outstanding.

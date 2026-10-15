@@ -1,6 +1,6 @@
 package com.booking.model;
 
-/** Status changes will be implemented by booking services in later steps. */
+/** Cancellation is explicit; pending/completed status is derived from the departure date. */
 public enum BookingStatus {
     PENDING,
     COMPLETED,

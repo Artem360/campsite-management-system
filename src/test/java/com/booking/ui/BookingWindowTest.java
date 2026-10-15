@@ -231,14 +231,14 @@ class BookingWindowTest {
         });
     }
 
-    private void saveRemovalReviewImage() {
+    private void saveReviewImage(String filename) {
         window.applyCss(); window.layout();
         var image = window.snapshot(null, null);
         BufferedImage output = new BufferedImage((int) image.getWidth(), (int) image.getHeight(), BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < output.getHeight(); y++) {
             for (int x = 0; x < output.getWidth(); x++) { output.setRGB(x, y, image.getPixelReader().getArgb(x, y)); }
         }
-        try { ImageIO.write(output, "png", Path.of("target/plot-removal-smoke.png").toFile()); }
+        try { ImageIO.write(output, "png", Path.of("target", filename).toFile()); }
         catch (Exception exception) { throw new IllegalStateException(exception); }
     }
 
@@ -251,7 +251,7 @@ class BookingWindowTest {
         fx(() -> {
             setupRecords(); Plot replacement = addReplacement(); screen(2); click("createBooking"); screen(0);
             Plot original = system.getBookings().get(0).getPlot(); click("reviewPlotRemoval");
-            assertFalse(original.isRetired()); assertTrue(text("plotRemovalDetails").contains("P1 → P2")); saveRemovalReviewImage();
+            assertFalse(original.isRetired()); assertTrue(text("plotRemovalDetails").contains("P1 → P2")); saveReviewImage("plot-removal-smoke.png");
             click("confirmPlotRemoval"); assertTrue(original.isRetired()); assertSame(replacement, system.getBookings().get(0).getPlot());
             assertEquals(new BigDecimal("12.35"), system.getBookings().get(0).getAgreedNightlyPrice());
             screen(3); assertTrue(text("reportSummary").contains("Bookings: 1"));
@@ -336,6 +336,51 @@ class BookingWindowTest {
             catch (Exception exception) { throw new IllegalStateException(exception); }
             screen(4); assertTrue(((Button) window.lookup("#bookSearchResult")).isDisabled());
             assertTrue(window.getSystem().getGuests().isEmpty());
+        });
+    }
+
+    @Test void completeDesktopJourneySurvivesReassignmentResetAndReload() throws Exception {
+        fx(() -> {
+            fill("campsiteName", "Sample Lake"); fill("campsiteAddress", "Example address");
+            fill("campsiteStars", "3"); fill("campsiteContact", "Example contact"); click("createCampsite");
+            fill("areaId", "A"); click("createArea");
+            fill("plotId", "P1"); fill("plotArea", "30"); fill("plotCapacity", "4"); fill("plotPrice", "12.35"); click("createPlot");
+            fill("facilityName", "Pool"); click("addCampsiteFacility");
+            fill("facilityName", "Water"); click("addPlotFacility");
+            fill("areaId", "B"); click("createArea"); click("linkPlot");
+            fill("plotId", "P2"); fill("plotPrice", "15.00"); click("createPlot");
+            click("addPlotFacility");
+            assertSame(system.getCampsites().get(0).getAreas().get(0).getPlots().get(0),
+                    system.getCampsites().get(0).getAreas().get(1).getPlots().get(0));
+            screen(1); fill("guestName", "Sample Guest"); date("guestBirthDate", LocalDate.of(2000, 1, 1));
+            fill("guestContact", "Example contact"); click("createGuest");
+            screen(4); date("searchArrivalDate", LocalDate.now().plusDays(7)); date("searchDepartureDate", LocalDate.now().plusDays(10));
+            fill("searchStars", "3"); fill("requiredCampsiteFacilities", "pool");
+            fill("requiredPlotFacilities", "\u00a0; Water ;\u202f"); fill("preferredPlotFacilities", "Water"); click("findBestPlot");
+            assertTrue(text("searchResult").contains("37.05")); click("bookSearchResult");
+            assertEquals(1, system.getBookings().size()); assertEquals("P1", system.getBookings().get(0).getPlot().getId());
+            screen(3); assertTrue(text("reportSummary").contains("Bookings: 1")); assertTrue(text("reportSummary").contains("37.05"));
+            screen(0);
+            @SuppressWarnings("unchecked") ComboBox<Plot> choice = (ComboBox<Plot>) window.lookup("#selectedPlot");
+            choice.setValue(system.getBookings().get(0).getPlot()); click("reviewPlotRemoval");
+            assertTrue(text("plotRemovalDetails").contains("P1 → P2")); click("confirmPlotRemoval");
+            screen(5); Path file = temporaryFolder.resolve("full journey.cbs"); fill("snapshotPath", file.toString()); click("saveSnapshot");
+            assertTrue(text("dataMessage").contains("Saved"));
+            ((CheckBox) window.lookup("#confirmSessionReplace")).setSelected(true); click("resetSession");
+            window.applyCss(); window.layout(); assertTrue(window.getSystem().getBookings().isEmpty());
+            ((CheckBox) window.lookup("#confirmSessionReplace")).setSelected(true); click("loadSnapshot");
+            window.applyCss(); window.layout(); CampsiteSystem restored = window.getSystem();
+            assertEquals("P2", restored.getBookings().get(0).getPlot().getId());
+            assertEquals(new BigDecimal("37.05"), restored.getBookings().get(0).getTotalPrice());
+            assertEquals(1, restored.getRetiredPlots().size());
+            screen(3);
+            @SuppressWarnings("unchecked") TreeView<ReportItem> tree = (TreeView<ReportItem>) window.lookup("#pendingTree");
+            tree.getSelectionModel().select(tree.getRoot().getChildren().get(0).getChildren().get(1).getChildren().get(0).getChildren().get(0));
+            assertTrue(text("reportDetails").contains("P2")); saveReviewImage("lifecycle-smoke.png"); click("cancelReportedBooking");
+            assertTrue(text("reportSummary").contains("Bookings: 0")); screen(1);
+            @SuppressWarnings("unchecked") TreeView<ReportItem> history = (TreeView<ReportItem>) window.lookup("#guestHistoryTree");
+            assertEquals(1, history.getRoot().getChildren().get(2).getChildren().size());
+            assertEquals(BookingStatus.CANCELLED, restored.getBookings().get(0).getStatus());
         });
     }
 

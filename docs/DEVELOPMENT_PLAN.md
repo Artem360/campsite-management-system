@@ -14,7 +14,7 @@ business rule, update documentation and use a detailed English commit body.
 | 7 | Smart search across campsites | Required constraints respected; best matching result explained | Implemented; CI passed 111 tests; new search UI manual check outstanding |
 | 8 | Safe plot removal and reassignment | Assignments remain valid; failure cannot lose bookings | Implemented; CI passed 129 tests; manual removal check outstanding |
 | 9 | Save/load and confirmed reset | Restart preserves all relationships; invalid files leave current data intact | Implemented; CI passed 148 tests; new Windows save/load/reset checks outstanding |
-| 10 | Integration checks, documentation review and demonstration preparation | Explain all code and demonstrate every marking criterion | Planned |
+| 10 | Integration checks, documentation review and demonstration preparation | Explain all code and demonstrate every marking criterion | Engineering checks and demo guide prepared; CI verification in progress; final Windows manual sign-off outstanding |
 
 ## Marking checklist
 
@@ -36,3 +36,11 @@ business rule, update documentation and use a detailed English commit body.
 
 Passing linked-list tests alone does not test the complete application. Add
 booking, report, reassignment and persistence tests when those features exist.
+
+
+## Final verification record
+
+See SOURCE_REVIEW.md for the source-comment audit, FINAL_VERIFICATION.md for
+executed checks and open manual checks, and DEMONSTRATION.md for synthetic setup,
+expected totals, marking map and implementation explanations. Engineering work
+and automated evidence do not substitute for the user's final desktop rehearsal.

@@ -75,8 +75,6 @@ preview changes no data. Confirm removal and move bookings applies the reviewed
 plan after current validation. Changing the selection or refreshing the tab
 clears the plan. A failed confirmation also clears it for a fresh review.
 Reports, guest history, booking and search selectors refresh on tab entry.
-No confirmation is required in this chat to implement the already requested step;
-the application review action protects against accidental user removal.
 
 For a manual Windows check:
 1. Create source P1 and replacement P2 in one campsite; link P1 to a second area.
@@ -99,5 +97,5 @@ protection, ongoing/historical conflicts, stale plans, required search facilitie
 and GUI review/confirmation/refresh. The suite defines 129 tests. Local Java 17
 compilation and whitespace checks run here; Maven/JavaFX execution runs in CI.
 New removal UI manual Windows testing remains outstanding; no new manual
-confirmation was supplied for Step 7. Step 9 now implements persistence/reset. Only
-final integration/demo preparation remains planned.
+confirmation was supplied for Step 7. Step 9 now implements persistence/reset. Step 10
+integration/demo preparation is documented in FINAL_VERIFICATION.md.

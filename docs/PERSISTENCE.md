@@ -115,8 +115,14 @@ Four additional real JavaFX tests cover save/reset/load/rebinding, confirmations
 invalid-file preservation, overwrite and clearing previews. Total suite: 148.
 Local Java 17 compilation and an executable persistence smoke test passed; full
 Maven verification and the Data-tab screenshot run in GitHub Actions. New Windows
-manual checks for Steps 7–9 remain outstanding. Only final integration/documentation
-and demonstration preparation (Step 10) remains planned.
+manual checks for Steps 7–9 remain outstanding. Step 10 integration/documentation
+and demonstration preparation is documented in FINAL_VERIFICATION.md.
 
 Executed evidence: [CI run 37457418682](https://github.com/Artem360/campsite-management-system/actions/runs/37457418682) passed 148 tests with zero failures/errors/skips. The generated Data-tab image was inspected.
 This validates Linux CI; native Windows file chooser/atomic overwrite manual checks remain outstanding.
+
+
+Step 10 adds cross-feature lifecycle coverage and a Windows CI snapshot job.
+See FINAL_VERIFICATION.md for executed platform results and DEMONSTRATION.md for
+the save/reset/restart/load rehearsal. Native Windows chooser/keyboard checks
+remain manual; the platform job exercises model/file operations only.

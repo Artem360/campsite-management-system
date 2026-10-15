@@ -1,8 +1,6 @@
 package com.booking.ui;
 
 import com.booking.model.*;
-import com.booking.structures.CustomLinkedList;
-import com.booking.structures.ListView;
 import java.time.LocalDate;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -54,18 +52,6 @@ final class SmartSearchPane extends VBox {
         if (preview != null) { result.setText("The request or session view changed. Search again before booking."); }
         preview = null; book.setDisable(true);
     }
-    private ListView<String> facilities(String text) {
-        CustomLinkedList<String> names = new CustomLinkedList<>(); StringBuilder name = new StringBuilder();
-        for (int i = 0; i <= text.length(); i++) {
-            if (i == text.length() || text.charAt(i) == ';') {
-                String value = name.toString();
-                // Facility performs the same Unicode-aware normalization as the domain.
-                if (!value.isBlank()) { names.add(new Facility(value).getName()); }
-                name.setLength(0);
-            } else { name.append(text.charAt(i)); }
-        }
-        return new ListView<>(names);
-    }
     private void search() {
         invalidate(); result.setText("No current result.");
         BookingPreferences preferences = new BookingPreferences(UiSupport.selected(type, "Type"),
@@ -74,7 +60,7 @@ final class SmartSearchPane extends VBox {
                 FormInput.money(budget.getText(), "Nightly budget"));
         SmartSearchRequest request = new SmartSearchRequest(UiSupport.readDate(arrival, "Arrival"),
                 UiSupport.readDate(departure, "Departure"), preferences, FormInput.integer(stars.getText(), "Minimum stars"),
-                facilities(requiredSite.getText()), facilities(requiredPlot.getText()), facilities(preferredSite.getText()), facilities(preferredPlot.getText()));
+                FormInput.facilityNames(requiredSite.getText()), FormInput.facilityNames(requiredPlot.getText()), FormInput.facilityNames(preferredSite.getText()), FormInput.facilityNames(preferredPlot.getText()));
         preview = system.findBestPlot(request); book.setDisable(false);
         result.setText(preview.getCampsite().getName() + " (" + preview.getCampsite().getStars() + " stars), area "
                 + preview.getArea().getId() + ", plot " + preview.getPlot().getId() + ". " + request.getArrival() + " to " + request.getDeparture()

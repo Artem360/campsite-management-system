@@ -4,6 +4,9 @@ This folder is the ongoing description of the system. Update it alongside code.
 
 | Document | Contents |
 | --- | --- |
+| [Source review](SOURCE_REVIEW.md) | Comment audit, cleanup and complete baseline file inventory |
+| [Final verification](FINAL_VERIFICATION.md) | Integration evidence, limits and remaining manual checks |
+| [Demonstration](DEMONSTRATION.md) | Synthetic setup, expected results and marking evidence map |
 | [System design](SYSTEM_DESIGN.md) | Scope, model, business rules and architecture |
 | [Domain model](DOMAIN_MODEL.md) | Records, ownership, registration and booking rules |
 | [Desktop UI](DESKTOP_UI.md) | Forms, navigation, validation and manual desktop checklist |

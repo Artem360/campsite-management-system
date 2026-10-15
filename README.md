@@ -12,8 +12,7 @@ shared physical plots, conflicts, cancellation and automatic completion.
 Grouped reports and guest history use unique totals and stable snapshots.
 The JavaFX desktop now has Campsites, Guests, New booking and Reports tabs,
 with creation forms, facility/zone linking, cancellation and tree drill-down.
-Smart search across campsites is implemented with mandatory filters, preferred-facility ranking, exact EUR quotes and booking revalidation. Reviewed physical plot removal/reassignment is also implemented. Local save/load and confirmed reset are implemented; final
-integration/demo preparation remains planned. See the [desktop guide](docs/DESKTOP_UI.md).
+Smart search across campsites is implemented with mandatory filters, preferred-facility ranking, exact EUR quotes and booking revalidation. Reviewed physical plot removal/reassignment is also implemented. Local save/load and confirmed reset are implemented; Step 10 integration verification and demonstration guides are now prepared. See the [desktop guide](docs/DESKTOP_UI.md).
 
 ## Requirements
 
@@ -95,8 +94,10 @@ module. A separate executable assertion harness passed checks of shared plots,
 consistent booking links, overlap rejection, nightly totals, cancellation,
 completion, normalization, EUR precision and capacity. Maven and JavaFX/JUnit dependencies are unavailable in this execution
 environment; GitHub Actions runs `mvn verify` for the published commit.
-The suite now defines 148 tests: 79 earlier model/structure/report tests,
-14 search tests, 15 removal tests, 15 snapshot/session tests, 5 parser tests and 20 real JavaFX tests.
+The suite now defines 152 tests: 79 earlier model/structure/report tests,
+14 search tests, 15 removal tests, 15 snapshot/session tests, 2 cross-feature lifecycle tests,
+6 parser tests and 21 real JavaFX tests. Windows CI additionally runs the 17
+snapshot/lifecycle tests as a platform-specific subset.
 Historical CI results above apply to their stated commits, not this new change.
 The previous user-confirmed desktop check predates the ScrollPane change.
 
@@ -157,8 +158,7 @@ stars and separate required campsite/plot facilities. Preferred facility matches
 rank first, lower stay price second, and insertion order breaks remaining ties.
 Preview shows the explanation and EUR quote without reserving anything. Book
 this plot checks availability again and retains the original immutable criteria.
-Read [smart search rules and manual checks](docs/SMART_SEARCH.md). Step 8 also implements removal/reassignment. Step 9 implements persistence/reset; final
-integration/demo preparation remains planned.
+Read [smart search rules and manual checks](docs/SMART_SEARCH.md). Step 8 also implements removal/reassignment. Step 9 implements persistence/reset; Step 10 integration verification and demonstration guides are now prepared.
 
 Step 7 executed validation: [CI run 36849952897](https://github.com/Artem360/campsite-management-system/actions/runs/36849952897) passed full Maven verify with 111 tests, zero failures/errors/skips.
 The generated search image was reviewed; new Windows manual testing remains outstanding.
@@ -187,3 +187,15 @@ starts empty; load a snapshot after restart. Read [format, limits and manual che
 
 Step 9 executed validation: [CI run 37457418682](https://github.com/Artem360/campsite-management-system/actions/runs/37457418682) passed full Maven verify with 148 tests, zero failures/errors/skips.
 The Data-tab image was reviewed. Manual Windows save/load/reset checks remain outstanding.
+
+
+## Final integration and demonstration (Step 10)
+
+Reviewed every existing Java source/test file's comments; see the [source review](docs/SOURCE_REVIEW.md).
+Corrected stale status wording and a Unicode-empty facility-input mismatch.
+Cross-feature tests exercise search → shared reports → removal → save/reset/load
+→ cancellation with exact quotes and intact archives. Windows CI checks snapshot
+lifecycle/file replacement; Linux CI runs all JavaFX tests. Use the
+[demonstration guide](docs/DEMONSTRATION.md) for synthetic records, expected totals
+and the marking map. Read [final verification](docs/FINAL_VERIFICATION.md) for
+actual execution evidence and outstanding Windows manual sign-off.

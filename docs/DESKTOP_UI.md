@@ -149,3 +149,14 @@ keeps records intact. Successful replacement rebuilds all panes and clears draft
 selected records and previews. Reset deletes no saved files. See [persistence](PERSISTENCE.md)
 for platform/file limits and manual checks. Four new real-control tests bring
 the suite to 148 tests; new Steps 7–9 Windows manual checks remain outstanding.
+
+
+## Final integrated workflow (Step 10)
+
+BookingWindowTest now drives one complete journey from empty forms: campsite,
+shared plot, facilities and guest creation; smart search/booking; unique reports;
+reviewed removal; save/reset/load; then report cancellation and guest history.
+It also exercises Unicode-empty optional facility segments. The suite defines
+152 tests, including 21 real JavaFX tests. DEMONSTRATION.md contains the equivalent
+manual walkthrough and expected EUR totals. FINAL_VERIFICATION.md distinguishes
+CI evidence from outstanding native Windows checks.

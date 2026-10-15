@@ -421,3 +421,36 @@ digest sha256:a570100c09613beab680367fdf9995c790639aedbaddd1c411ffaa8178f32180.
 Only documentation changed afterward to record execution evidence; production
 and test sources remain identical to that successful run. New manual Windows
 checks, including native file choosers/filesystem overwrite, remain outstanding.
+
+
+## 2026-10-15 — source-comment audit and Step 10 integration/demo preparation
+
+Before Step 10, reviewed published baseline 342bd1a: all 51 Java files/63 comment
+blocks, Maven/CI configuration and current documentation. Recovered source bytes
+matched all 68 published Git blob hashes. Found no nonsensical/off-topic Java
+comment instructions or raw invisible format/control characters. Corrected one
+stale BookingStatus comment and removed redundant App.main explanation. Removed
+obsolete non-domain brief/chat wording from current docs. The original CA file
+was not in the repository, so no claim is made about its exact contents/source.
+SOURCE_REVIEW.md records scope, findings and every baseline Java file.
+
+Added two model lifecycle scenarios combining search, shared report totals,
+retirement/archive/quote preservation, save/reset/load, cancellation/rebooking,
+original facility constraints after reload, and unchanged snapshots on failed
+removal. Added one real-control journey creating records through forms and
+continuing through all these workflows; it generates a lifecycle review image.
+
+Reproduced optional facility input rejecting an NBSP-only segment because
+String.isBlank disagreed with domain padding rules. Added a parser regression
+before implementing FormInput.facilityNames; search uses it to skip Unicode-empty
+segments while retaining Facility validation. Local Java 17 compilation and an
+executable regression probe passed. Added a Windows CI snapshot/lifecycle job
+alongside the existing full Linux/Xvfb suite. Suite defines 152 tests; Windows
+runs a 17-test subset. Full CI results will be recorded after execution.
+
+Added DEMONSTRATION.md with synthetic values, exact expected results, commands,
+marking map, implementation explanations and manual sign-off checklist. Updated
+current guides and plan; final verification distinguishes engineering work from
+outstanding native Windows desktop/keyboard/chooser checks for Steps 7–9. No
+new user manual validation is inferred. Maven/JavaFX dependencies remain
+unavailable locally; full verification and screenshots run in CI before main.

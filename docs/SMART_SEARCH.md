@@ -62,7 +62,7 @@ normalization, immutable copies, shared plots, overlaps/adjacency/cancellation,
 no-write failures, quotes/original criteria, stale and foreign results, invalid
 requests and base filters. Three additional real JavaFX tests exercise preview,
 booking, criteria edits, required names, invalid dates and stale availability.
-The full suite defines 111 tests. CI runs full Maven verify under Xvfb and
+The Step 7 suite defined 111 tests; the Step 10 full suite defines 152. CI runs full Maven verify under Xvfb and
 produces a synthetic-data smart-search image. Execution results belong to the
 actual workflow run, not an assumed local Maven check.
 
@@ -76,4 +76,9 @@ The user reported the preceding Step 6 GUI working on 2026-10-01 (9995525).
 That confirmation does not cover the new Step 7 interface.
 
 Step 9 provides explicit local save/load. Step 8 implements removal/reassignment while preserving mandatory search
-criteria. Save/load/reset is implemented; final integration remains planned.
+criteria. Save/load/reset is implemented; Step 10 integration/demo checks are documented in FINAL_VERIFICATION.md.
+
+
+Step 10 fixes empty semicolon segments containing NBSP/narrow NBSP or other
+domain padding: they are ignored like ordinary empty segments. Nonempty names
+still use Facility normalization and case-insensitive request deduplication.

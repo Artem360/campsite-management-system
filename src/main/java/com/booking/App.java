@@ -15,6 +15,5 @@ public class App extends Application {
         stage.show();
     }
 
-    // Standard launcher arguments are not an application data store.
     public static void main(String[] args) { launch(); }
 }

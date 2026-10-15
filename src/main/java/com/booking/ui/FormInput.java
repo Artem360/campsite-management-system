@@ -1,5 +1,8 @@
 package com.booking.ui;
 
+import com.booking.model.Facility;
+import com.booking.structures.CustomLinkedList;
+import com.booking.structures.ListView;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -34,6 +37,22 @@ public final class FormInput {
     public static LocalDate date(String text, String field) {
         try { return LocalDate.parse(required(text, field)); }
         catch (DateTimeParseException exception) { throw invalid(field, "must be a valid date in YYYY-MM-DD format."); }
+    }
+
+    public static ListView<String> facilityNames(String text) {
+        CustomLinkedList<String> names = new CustomLinkedList<>();
+        if (text == null) { return new ListView<>(names); }
+        StringBuilder segment = new StringBuilder(); boolean hasName = false;
+        for (int i = 0; i <= text.length(); i++) {
+            if (i == text.length() || text.charAt(i) == ';') {
+                if (hasName) { names.add(new Facility(segment.toString()).getName()); }
+                segment.setLength(0); hasName = false;
+            } else {
+                char value = text.charAt(i); segment.append(value);
+                if (value > 0x20 && !Character.isWhitespace(value) && !Character.isSpaceChar(value)) { hasName = true; }
+            }
+        }
+        return new ListView<>(names);
     }
 
     private static String required(String text, String field) {

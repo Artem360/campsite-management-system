@@ -107,13 +107,6 @@ the session with a new empty model, leaving files intact. All panes rebuild on
 successful load/reset. No autosave/startup load. See PERSISTENCE.md for schema,
 limits, checksum and platform guarantees.
 
-## Brief clarification
-
-The unrelated vaccination sentence and obfuscation instructions in the brief
-are not treated as campsite features. Keep coursework code readable and confirm
-any actual assessment ambiguity with the lecturer.
-
-
 ## Implemented Step 7 smart search
 
 SmartSearchRequest is immutable and copies its four facility lists into custom
@@ -122,8 +115,20 @@ minimum stars and distinct required facility levels, deduplicates physical plot
 visits, then ranks by preferred matches, price and stable insertion order.
 SmartSearchResult is an unreserved quote with an explanation. Creating a booking
 from it revalidates exactly that plot and preserves the original search request
-on Booking for future reassignment. The fifth JavaFX tab invalidates previews
+on Booking for reassignment. The fifth JavaFX tab invalidates previews
 on criteria edits/tab refresh and shows errors without partial writes.
 See SMART_SEARCH.md for the implemented API and edge cases. Removal/reassignment is implemented in Step 8.
-Persistence/reset is implemented in Step 9; final integration remains planned. User-reported Step 6 manual
+Persistence/reset is implemented in Step 9; Step 10 integration checks and demo preparation are documented in FINAL_VERIFICATION.md and DEMONSTRATION.md. User-reported Step 6 manual
 GUI success was recorded on 2026-10-01; new Step 7 manual testing is outstanding.
+
+
+## Step 10 integration review
+
+Reviewed all existing Java comments and corrected stale status documentation;
+see SOURCE_REVIEW.md. Cross-feature model and real-control journeys cover search,
+shared reports, retirement, archive/quote preservation, save/reset/reload and
+cancellation. Optional facility-field segmentation now uses the domain's Unicode
+padding rules, including NBSP-only empty segments. CI also verifies snapshot
+lifecycle/file replacement on Windows. No application record collection was
+replaced by a standard Java collection. Final Windows manual desktop sign-off
+remains separate from automated results.

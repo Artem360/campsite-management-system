@@ -32,4 +32,10 @@ class FormInputTest {
         assertThrows(IllegalArgumentException.class, () -> FormInput.date("01/06/2027", "Arrival"));
         assertThrows(IllegalArgumentException.class, () -> FormInput.date("", "Arrival"));
     }
+    @Test void optionalFacilitySegmentsUseDomainWhitespaceRules() {
+        var values = FormInput.facilityNames("\u00a0; ;\u202f;\u2003Pool\u00a0; Water point ;;");
+        assertEquals(2, values.size()); assertEquals("Pool", values.get(0)); assertEquals("Water point", values.get(1));
+        assertTrue(FormInput.facilityNames(null).isEmpty()); assertTrue(FormInput.facilityNames("\u00a0").isEmpty());
+    }
+
 }

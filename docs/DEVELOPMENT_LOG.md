@@ -421,3 +421,58 @@ digest sha256:a570100c09613beab680367fdf9995c790639aedbaddd1c411ffaa8178f32180.
 Only documentation changed afterward to record execution evidence; production
 and test sources remain identical to that successful run. New manual Windows
 checks, including native file choosers/filesystem overwrite, remain outstanding.
+
+
+## 2026-10-15 — source-comment audit and Step 10 integration/demo preparation
+
+Before Step 10, reviewed published baseline 342bd1a: all 51 Java files/63 comment
+blocks, Maven/CI configuration and current documentation. Recovered source bytes
+matched all 68 published Git blob hashes. Found no nonsensical/off-topic Java
+comment instructions or raw invisible format/control characters. Corrected one
+stale BookingStatus comment and removed redundant App.main explanation. Removed
+obsolete non-domain brief/chat wording from current docs. The original CA file
+was not in the repository, so no claim is made about its exact contents/source.
+SOURCE_REVIEW.md records scope, findings and every baseline Java file.
+
+Added two model lifecycle scenarios combining search, shared report totals,
+retirement/archive/quote preservation, save/reset/load, cancellation/rebooking,
+original facility constraints after reload, and unchanged snapshots on failed
+removal. Added one real-control journey creating records through forms and
+continuing through all these workflows; it generates a lifecycle review image.
+
+Reproduced optional facility input rejecting an NBSP-only segment because
+String.isBlank disagreed with domain padding rules. Added a parser regression
+before implementing FormInput.facilityNames; search uses it to skip Unicode-empty
+segments while retaining Facility validation. Local Java 17 compilation and an
+executable regression probe passed. Added a Windows CI snapshot/lifecycle job
+alongside the existing full Linux/Xvfb suite. Suite defines 152 tests; Windows
+runs a 17-test subset. Full CI results will be recorded after execution.
+
+Added DEMONSTRATION.md with synthetic values, exact expected results, commands,
+marking map, implementation explanations and manual sign-off checklist. Updated
+current guides and plan; final verification distinguishes engineering work from
+outstanding native Windows desktop/keyboard/chooser checks for Steps 7–9. No
+new user manual validation is inferred. Maven/JavaFX dependencies remain
+unavailable locally; full verification and screenshots run in CI before main.
+
+
+### Executed Step 10 verification
+
+[Actions run 38756229317](https://github.com/Artem360/campsite-management-system/actions/runs/38756229317)
+verified source candidate bced1e2. Linux Java 17 full mvn verify/Xvfb passed 152
+unique tests, including 21 real JavaFX and two combined lifecycle methods.
+Windows Java 17 snapshot/lifecycle mvn verify passed the 17-method subset.
+Both jobs reported BUILD SUCCESS with zero failures/errors/skips.
+
+Downloaded desktop artifact 11983163086 and matched ZIP SHA-256
+0b23a11f24ad36566adeadecf6227d25eacdb744cf007cfcb8874ef296f2709f.
+Inspected lifecycle-smoke.png: P2 retains the restored booking in B, A is empty,
+unique pending totals remain one booking/EUR 37.05, selected hierarchy renders
+correctly and the scrollable page continues to details/actions. Windows artifact
+11983268019 has SHA-256 a86bdfac24fae68f44bd368917932afe2c01ff8ca6c99eb8d6a94ced7f65fb75.
+All current relative Markdown links resolved; final source review found 52 Java
+files/62 comment blocks and no raw invisible format/control characters. Maven
+and CI configuration also had no such characters. The final code contains no
+off-topic source comments. Only docs changed after the successful candidate to
+record evidence/current progress. Engineering/demo preparation is complete;
+manual Windows keyboard/chooser/sync-folder and final rehearsal remain open.

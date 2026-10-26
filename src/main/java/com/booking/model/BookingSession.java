@@ -15,5 +15,11 @@ public final class BookingSession {
         CampsiteSystem validated = SystemSnapshot.load(file);
         system = validated;
     }
+    public void loadDemo(boolean confirmed) {
+        if (confirmed) {
+            CampsiteSystem prepared = DemoData.create();
+            system = prepared;
+        }
+    }
     public void reset(boolean confirmed) { if (confirmed) { system = new CampsiteSystem(); } }
 }

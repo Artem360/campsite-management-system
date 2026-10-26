@@ -21,16 +21,19 @@ final class DataPane extends VBox {
         this.session = session; this.replaceView = replaceView;
         file = UiSupport.field("snapshotPath", path); message.setId("dataMessage");
         overwrite.setId("allowSnapshotOverwrite"); replace.setId("confirmSessionReplace");
-        getChildren().addAll(UiSupport.heading("Save, load and reset"), message,
+        getChildren().addAll(UiSupport.heading("Save, load, reset and demo data"), message,
                 UiSupport.label("Snapshots include campsites, areas, shared plots, facilities, guests, bookings, search criteria and archived plots. Guest/contact data is stored in a local, unencrypted file; choose where to keep it."),
                 UiSupport.row("Snapshot file path (.cbs)", file),
                 UiSupport.button("chooseSnapshotSave", "Choose save path…", message, () -> choose(true)),
                 UiSupport.button("chooseSnapshotLoad", "Choose existing snapshot…", message, () -> choose(false)), overwrite,
                 UiSupport.button("saveSnapshot", "Save current data", message, this::save), UiSupport.result(message),
                 new Separator(), UiSupport.label("Load replaces the whole current session only after the file is fully validated. It does not merge records. Reset starts a new empty session and does not delete saved files."), replace,
+                UiSupport.heading("Demonstration records"),
+                UiSupport.label("Load 6 fictional guests, 3 campsites, 8 active pitches/cabins, an archived plot and example booking histories. Dates are based on today. Tick the confirmation above first; this replaces the current session."),
+                UiSupport.button("loadDemoData", "Load demo data", message, this::loadDemo), UiSupport.result(message),
                 UiSupport.button("loadSnapshot", "Load and replace session", message, this::load),
                 UiSupport.button("resetSession", "Reset to empty session", message, this::reset), UiSupport.result(message),
-                UiSupport.label("There is no automatic save or load. A restored booking's completed status is derived from today's date; cancellation remains stored. Load/reset clear form drafts, selected records and old search/removal previews."));
+                UiSupport.label("There is no automatic save or load. A restored booking's completed status is derived from today's date; cancellation remains stored. Load, demo loading and reset clear form drafts, selected records and old search/removal previews."));
         if (status != null) { UiSupport.success(message, status); }
     }
     private Path path() {
@@ -51,7 +54,7 @@ final class DataPane extends VBox {
         finally { overwrite.setSelected(false); }
     }
     private void requireConfirmation() {
-        if (!replace.isSelected()) { throw new IllegalArgumentException("Confirm replacing the current session before loading or resetting. Save first if needed."); }
+        if (!replace.isSelected()) { throw new IllegalArgumentException("Confirm replacing the current session before loading a snapshot, loading demo data or resetting. Save first if needed."); }
     }
     private void load() {
         requireConfirmation();
@@ -61,6 +64,10 @@ final class DataPane extends VBox {
                     + session.getSystem().getBookings().size() + " booking(s). Previous form drafts and previews were cleared.", file.getText());
         } catch (IOException exception) { throw failure("Load", exception); }
         finally { replace.setSelected(false); }
+    }
+    private void loadDemo() {
+        requireConfirmation(); session.loadDemo(true);
+        replaceView.accept("Demo data loaded: 6 fictional guests, 3 campsites, 8 active plots/cabins, 1 archived plot and 6 bookings. Dates were refreshed for today. Save a snapshot to keep this session.", file.getText());
     }
     private void reset() {
         requireConfirmation(); session.reset(true);

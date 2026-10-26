@@ -103,3 +103,11 @@ and raw control-character check across all 52 Java files (62 comment blocks).
 No off-topic new comments or raw invisible format/control characters were found.
 Maven/CI files also had no such characters. Both final CI jobs passed; see
 FINAL_VERIFICATION.md for the exact source candidate, run and evidence.
+
+
+## Prepared-data follow-up
+
+The new DemoData class has one relevant comment describing fictional records
+created through the ordinary model APIs. New tests and the modified Data pane
+were reviewed for English, technical relevance and absence of off-topic comments.
+No assessment-text instructions were added to source comments.

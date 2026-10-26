@@ -160,3 +160,14 @@ It also exercises Unicode-empty optional facility segments. The suite defines
 152 tests, including 21 real JavaFX tests. DEMONSTRATION.md contains the equivalent
 manual walkthrough and expected EUR totals. FINAL_VERIFICATION.md distinguishes
 CI evidence from outstanding native Windows checks.
+
+
+## Prepared demo button
+
+In Data tick the existing session replacement confirmation, then Load demo data.
+The fictional sites/guests/options and date-relative histories are ready in all
+other tabs. It replaces the current session and clears stale form state. Save
+first if current records are needed. Loading again regenerates the examples
+rather than appending duplicates; Reset stays empty. See DEMO_DATA.md for counts,
+prices, statuses and ready search/removal scenarios. The demo follow-up adds
+three real-control tests (24 UI tests; 163 unique tests overall).

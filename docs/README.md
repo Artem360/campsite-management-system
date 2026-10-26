@@ -4,6 +4,7 @@ This folder is the ongoing description of the system. Update it alongside code.
 
 | Document | Contents |
 | --- | --- |
+| [Demo data](DEMO_DATA.md) | Load prepared fictional guests, accommodation and histories |
 | [Source review](SOURCE_REVIEW.md) | Comment audit, cleanup and complete baseline file inventory |
 | [Final verification](FINAL_VERIFICATION.md) | Integration evidence, limits and remaining manual checks |
 | [Demonstration](DEMONSTRATION.md) | Synthetic setup, expected results and marking evidence map |

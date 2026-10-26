@@ -45,3 +45,13 @@ See SOURCE_REVIEW.md for the source-comment audit, FINAL_VERIFICATION.md for
 executed checks and open manual checks, and DEMONSTRATION.md for synthetic setup,
 expected totals, marking map and implementation explanations. Engineering work
 and automated evidence do not substitute for the user's final desktop rehearsal.
+
+
+## Demonstration dataset follow-up
+
+The owner requested ready guests/accommodation for presenting the completed app.
+Data now offers confirmed Load demo data, rebuilding an isolated fictional model
+with date-relative histories. DEMO_DATA.md documents its eight active options,
+six guests, expected totals and sample requests. Automated model/UI and Windows
+snapshot checks cover the addition; manual verification of the new button is
+recorded separately when supplied. No extra planned implementation stage is added.

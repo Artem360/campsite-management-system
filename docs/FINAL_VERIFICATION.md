@@ -71,3 +71,13 @@ filesystem assumptions remain in PERSISTENCE.md. Search dates are fixed, prices
 are exact EUR cents and cancellation/completion follow DOMAIN_MODEL.md. Reports
 use current active layout; guest history includes archived plots. Application
 state and failure atomicity assume the existing single-threaded desktop model.
+
+
+## Prepared-data follow-up
+
+The built-in demo addition defines 163 unique tests (including 24 JavaFX and
+8 demo model methods); Windows runs a 25-method snapshot/lifecycle/demo subset.
+See DEMO_DATA.md for load confirmation, fresh dates and expected EUR 365.05
+pending totals. Actual execution evidence for this follow-up will be recorded
+after both CI jobs run. The Step 10 results above remain historical evidence
+for their stated source candidate. New demo UI manual checking is outstanding.

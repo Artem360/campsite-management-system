@@ -205,3 +205,13 @@ only when confirmed. Historical restore helpers are package-private; public
 registration retains its existing rules. Snapshot ownership/conflicts/required
 criteria are checked before accepting the file. See PERSISTENCE.md for the format,
 limits, save guarantees and original order/ID behavior.
+
+
+## Fictional demonstration factory
+
+DemoData.create() returns a fully registered fresh model; create(referenceDate)
+supports deterministic tests. Numeric creation uses existing automatic IDs;
+historical sample stays register at their original date, then completion derives
+normally at the reference date. No normal business validation is bypassed.
+BookingSession.loadDemo(confirmed) replaces only after complete construction.
+See DEMO_DATA.md for the synthetic dataset and expected reports.

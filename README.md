@@ -4,6 +4,14 @@ A Java coursework project for Data Structures and Algorithms 1. The application
 manages campsites, camping areas, plots, guests and bookings using custom
 linked data structures and a JavaFX interface.
 
+## Try the prepared demonstration
+
+Run `mvn javafx:run`, open **Data**, tick the session replacement confirmation
+and click **Load demo data**. You get 6 fictional guests, 3 campsites, 8 active
+pitches/dwellings, archived history and 6 bookings with dates relative to today.
+The initial pending report shows 3 bookings/EUR 365.05. Save the prepared session
+as `.cbs` if needed. See the [dataset and quick scenarios](docs/DEMO_DATA.md).
+
 ## Current progress
 
 Custom linked storage, domain registration, automatic numeric IDs and first-match
@@ -99,10 +107,10 @@ module. A separate executable assertion harness passed checks of shared plots,
 consistent booking links, overlap rejection, nightly totals, cancellation,
 completion, normalization, EUR precision and capacity. Maven and JavaFX/JUnit dependencies are unavailable in this execution
 environment; GitHub Actions runs `mvn verify` for the published commit.
-The suite now defines 152 tests: 79 earlier model/structure/report tests,
-14 search tests, 15 removal tests, 15 snapshot/session tests, 2 cross-feature lifecycle tests,
-6 parser tests and 21 real JavaFX tests. Windows CI additionally runs the 17
-snapshot/lifecycle tests as a platform-specific subset.
+The suite now defines 163 tests: 79 earlier model/structure/report tests,
+14 search tests, 15 removal tests, 15 snapshot/session tests, 2 lifecycle tests,
+8 demo-data tests, 6 parser tests and 24 real JavaFX tests. Windows CI additionally
+runs the 25 snapshot/lifecycle/demo tests as a platform-specific subset.
 Historical CI results above apply to their stated commits, not this new change.
 The previous user-confirmed desktop check predates the ScrollPane change.
 
@@ -211,3 +219,9 @@ passed 152 tests in Linux (including 21 JavaFX) and the 17-test snapshot/lifecyc
 subset in Windows, with zero failures/errors/skips. The restored-lifecycle image
 was inspected. Engineering/demo preparation is complete; final Windows manual
 sign-off remains outstanding. See [final verification](docs/FINAL_VERIFICATION.md).
+
+
+Prepared-demo validation: [CI run 40336442395](https://github.com/Artem360/campsite-management-system/actions/runs/40336442395)
+passed 163 Linux tests (24 JavaFX) and the 25-test Windows subset with zero
+failures/errors/skips. Demo rendering was inspected; new manual button checks
+remain outstanding. Follow [ready dataset instructions](docs/DEMO_DATA.md).

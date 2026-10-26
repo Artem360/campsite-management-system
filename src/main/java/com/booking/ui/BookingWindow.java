@@ -20,7 +20,7 @@ public final class BookingWindow extends VBox {
         getChildren().clear();
         setSpacing(12); setPadding(new Insets(16));
         Label title = UiSupport.heading("Campsite Management System");
-        Label note = UiSupport.label("Use the Data tab to save or load a local snapshot. Changes are not saved automatically. Prices are in EUR.");
+        Label note = UiSupport.label("Use Data to load demo records or save/load a local snapshot. Changes are not saved automatically. Prices are in EUR.");
         CampsitePane campsites = new CampsitePane(system);
         GuestPane guests = new GuestPane(system);
         BookingPane bookings = new BookingPane(system);

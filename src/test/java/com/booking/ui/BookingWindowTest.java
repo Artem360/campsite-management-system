@@ -384,4 +384,52 @@ class BookingWindowTest {
         });
     }
 
+    private void loadDemoThroughControls() {
+        screen(5); ((CheckBox) window.lookup("#confirmSessionReplace")).setSelected(true); click("loadDemoData");
+        window.applyCss(); window.layout();
+    }
+    @Test void demoLoadingRequiresConfirmationThenRefreshesRecordsReportsAndArchiveHistory() throws Exception {
+        fx(() -> {
+            setupRecords(); screen(5); fill("snapshotPath", temporaryFolder.resolve("keep path.cbs").toString());
+            click("loadDemoData"); assertSame(system, window.getSystem()); assertEquals(1, system.getGuests().size());
+            assertTrue(text("dataMessage").contains("Confirm")); loadDemoThroughControls();
+            CampsiteSystem demo = window.getSystem(); assertNotSame(system, demo);
+            assertEquals(3, demo.getCampsites().size()); assertEquals(6, demo.getGuests().size()); assertEquals(6, demo.getBookings().size());
+            assertTrue(text("dataMessage").contains("Demo data loaded"));
+            assertEquals(temporaryFolder.resolve("keep path.cbs").toString(), ((TextField) window.lookup("#snapshotPath")).getText());
+            assertFalse(((CheckBox) window.lookup("#confirmSessionReplace")).isSelected());
+            screen(3); assertTrue(text("reportSummary").contains("Bookings: 3")); assertTrue(text("reportSummary").contains("365.05"));
+            screen(1); fill("guestLookupId", "6"); click("loadGuestHistory");
+            @SuppressWarnings("unchecked") TreeView<ReportItem> history = (TreeView<ReportItem>) window.lookup("#guestHistoryTree");
+            TreeItem<ReportItem> completed = history.getRoot().getChildren().get(1).getChildren().get(0);
+            history.getSelectionModel().select(completed); assertTrue(text("guestBookingDetails").contains("P0"));
+        });
+    }
+    @Test void demoReloadReplacesRatherThanAppendsAndSavedDemoCanBeRestored() throws Exception {
+        fx(() -> {
+            loadDemoThroughControls(); CampsiteSystem first = window.getSystem();
+            loadDemoThroughControls(); assertNotSame(first, window.getSystem()); assertEquals(6, window.getSystem().getGuests().size());
+            Path file = temporaryFolder.resolve("demo.cbs"); fill("snapshotPath", file.toString()); click("saveSnapshot");
+            assertTrue(text("dataMessage").contains("Saved"));
+            ((CheckBox) window.lookup("#confirmSessionReplace")).setSelected(true); click("resetSession");
+            window.applyCss(); window.layout(); assertTrue(window.getSystem().getGuests().isEmpty());
+            ((CheckBox) window.lookup("#confirmSessionReplace")).setSelected(true); click("loadSnapshot");
+            window.applyCss(); window.layout(); assertEquals(6, window.getSystem().getBookings().size());
+            screen(3); assertTrue(text("reportSummary").contains("365.05"));
+        });
+    }
+    @Test void demoOptionsSupportSearchNewBookingAndAReviewImage() throws Exception {
+        fx(() -> {
+            loadDemoThroughControls(); screen(4);
+            date("searchArrivalDate", LocalDate.now().plusDays(1)); date("searchDepartureDate", LocalDate.now().plusDays(4));
+            fill("searchStars", "4"); fill("searchBudget", "25"); fill("requiredCampsiteFacilities", "Pool");
+            fill("requiredPlotFacilities", "Water"); ((CheckBox) window.lookup("#searchElectricity")).setSelected(true); click("findBestPlot");
+            assertTrue(text("searchResult").contains("P2")); assertTrue(text("searchResult").contains("54.00"));
+            click("bookSearchResult"); assertEquals(7, window.getSystem().getBookings().size());
+            assertEquals("P2", window.getSystem().getBookings().get(6).getPlot().getId());
+            screen(3); assertTrue(text("reportSummary").contains("Bookings: 4")); assertTrue(text("reportSummary").contains("419.05"));
+            saveReviewImage("demo-data-smoke.png");
+        });
+    }
+
 }

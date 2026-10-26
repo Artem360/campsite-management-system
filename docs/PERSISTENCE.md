@@ -126,3 +126,14 @@ Step 10 adds cross-feature lifecycle coverage and a Windows CI snapshot job.
 See FINAL_VERIFICATION.md for executed platform results and DEMONSTRATION.md for
 the save/reset/restart/load rehearsal. Native Windows chooser/keyboard checks
 remain manual; the platform job exercises model/file operations only.
+
+
+## Saving prepared demo data
+
+Load demo data in Data creates a fresh fictional dataset after session replacement
+confirmation. Save it with the ordinary snapshot operation; the format and
+validation are unchanged. Loading a saved demo keeps its dates, while Load demo
+data regenerates date-relative examples. Reset and demo loading leave files
+intact. BookingSession.loadDemo(false) does nothing; true builds before replacing.
+See DEMO_DATA.md. The current suite defines 163 tests; Windows runs the 25-test
+snapshot/lifecycle/demo subset.

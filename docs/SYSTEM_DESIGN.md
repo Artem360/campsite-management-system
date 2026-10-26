@@ -132,3 +132,17 @@ padding rules, including NBSP-only empty segments. CI also verifies snapshot
 lifecycle/file replacement on Windows. No application record collection was
 replaced by a standard Java collection. Final Windows manual desktop sign-off
 remains separate from automated results.
+
+
+## Prepared demonstration entities
+
+DemoData builds a fresh CampsiteSystem through existing public registration,
+allocation, cancellation and retirement rules: three sites/six areas, eight
+active physical options (one shared), six fictional guests, six varied-status
+bookings and one retired plot with history. Dates are relative to creation.
+BookingSession.loadDemo requires confirmation and assigns only after preparation
+succeeds. Data uses the same whole-view rebuild as load/reset, so old selectors,
+drafts and search/removal previews cannot address the new session. Startup and
+Reset remain empty; demo loading replaces rather than merges, and touches no
+save files. Existing snapshots can persist it without a format change. All
+records stay in custom linked structures. See DEMO_DATA.md for exact values.

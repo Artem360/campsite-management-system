@@ -476,3 +476,53 @@ and CI configuration also had no such characters. The final code contains no
 off-topic source comments. Only docs changed after the successful candidate to
 record evidence/current progress. Engineering/demo preparation is complete;
 manual Windows keyboard/chooser/sync-folder and final rehearsal remain open.
+
+
+## 2026-10-26 — ready fictional guests, accommodation and booking histories
+
+The owner requested prepared clients/plot-room options for demonstrating the app.
+Added DemoData factory through normal model creation/registration/search/booking/
+cancellation/removal APIs and confirmed BookingSession.loadDemo. The isolated
+model is assigned only after complete construction. Startup/Reset stay empty;
+reloading demo replaces rather than merges and never edits saved files.
+
+Dataset: six fictional guests (@example.invalid contacts), three sites/six areas,
+eight active plots/dwellings with varied prices, power, capacity and facilities,
+one shared physical P1 and one retired P0 retaining historical booking #6.
+Six bookings cover two upcoming, one ongoing, two completed and one cancelled
+stay. Booking #1 retains mandatory search criteria and has P2 as a valid removal
+replacement. Pending unique totals: three bookings, three guests, eight party
+places and EUR 365.05. Dates regenerate relative to loading day.
+
+Data adds Load demo data using the existing session replacement confirmation;
+all panes rebuild and current path is retained. Ordinary .cbs Save/Load persists
+the set unchanged. Added complete dataset tables and short search/removal/save
+scenarios in DEMO_DATA.md and linked it from current guides. Reviewed new source
+comments for English/technical relevance following the prior source audit.
+
+Wrote eight model tests before implementation and three real JavaFX tests for
+confirmation, fresh reload, history/report rebind, persistence and usable search/
+booking. Suite defines 163 tests; Windows runs the 25 snapshot/lifecycle/demo
+subset. Local Java 17 compilation, git diff --check and an executable smoke test
+passed model counts, EUR totals, archive snapshot round trip and P1→P2 move.
+Maven/JavaFX dependencies are unavailable locally; full Linux/Windows CI and a
+synthetic demo review image run before main promotion. No new manual user check
+is inferred; its result will be recorded when supplied.
+
+
+### Executed demo-data verification
+
+[CI run 40336442395](https://github.com/Artem360/campsite-management-system/actions/runs/40336442395)
+verified source candidate 42fd6d8. Linux full Maven verify/Xvfb passed 163 unique
+tests (24 JavaFX); Windows snapshot/lifecycle/demo passed the 25-method subset.
+Both jobs reported BUILD SUCCESS with zero failures/errors/skips. Downloaded
+and inspected desktop artifact 12657351381; its ZIP SHA-256 matched
+1264dc4b8e18a465354368d1577188dd268922b5d917e362a7e74baee9eb27bb.
+Demo image shows powered P2 booking #7, four pending bookings/EUR 419.05 and P1
+in both Lake zones with unique parent totals; labels/tree/scrolling render clearly.
+Windows artifact 12656044153 digest is
+sha256:dfbf9dd95ca1535cc89056c72559084c666f0ae1378f23e615063f45647b4b4b.
+Current relative Markdown links resolve and new/modified source had no raw
+invisible format/control characters. Only docs changed after this successful
+source run to record evidence. Manual Windows testing of the new button remains
+outstanding; no user confirmation is inferred.

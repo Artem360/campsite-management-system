@@ -71,3 +71,22 @@ filesystem assumptions remain in PERSISTENCE.md. Search dates are fixed, prices
 are exact EUR cents and cancellation/completion follow DOMAIN_MODEL.md. Reports
 use current active layout; guest history includes archived plots. Application
 state and failure atomicity assume the existing single-threaded desktop model.
+
+
+## Prepared-data follow-up
+
+The built-in demo addition defines 163 unique tests (including 24 JavaFX and
+8 demo model methods); Windows runs a 25-method snapshot/lifecycle/demo subset.
+See DEMO_DATA.md for load confirmation, fresh dates and expected EUR 365.05
+pending totals. [Actions run 40336442395](https://github.com/Artem360/campsite-management-system/actions/runs/40336442395)
+verified source candidate 42fd6d8: Linux full Maven verify/Xvfb passed 163 tests,
+including 24 real JavaFX tests; Windows snapshot/lifecycle/demo verify passed
+25 repeated methods. Both jobs completed with zero failures/errors/skips and
+BUILD SUCCESS. Inspected demo-data-smoke.png after booking powered P2: four
+pending bookings/EUR 419.05, shared P1 visible in A/B with unique parent totals.
+Desktop artifact 12657351381 download matched SHA-256
+1264dc4b8e18a465354368d1577188dd268922b5d917e362a7e74baee9eb27bb.
+Windows artifact 12656044153 has SHA-256
+dfbf9dd95ca1535cc89056c72559084c666f0ae1378f23e615063f45647b4b4b.
+Only documentation changed afterward to record this evidence. The Step 10 results above remain historical evidence
+for their stated source candidate. New demo UI manual checking is outstanding.

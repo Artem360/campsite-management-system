@@ -5,6 +5,13 @@ not a claim that a lecturer has approved the brief or that a manual test passed.
 The marking map uses the checklist recorded in DEVELOPMENT_PLAN.md; compare it
 with your original assessment brief before submission.
 
+## Quick prepared-data option
+
+For a shorter rehearsal, use Data → session replacement confirmation → Load demo
+data. DEMO_DATA.md lists the built-in fictional guests, accommodation and ready
+booking histories. The manual empty-form walkthrough below is an alternative
+that also demonstrates creation. Start from Reset if you want its exact IDs.
+
 ## Start and verify
 
 From the project folder in PowerShell:
